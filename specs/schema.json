@@ -1,0 +1,2139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ActivityFill": {
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "exchange_ts_ms": {
+          "description": "Exchange-authoritative timestamp (millis since epoch).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "fee": {
+          "description": "Fee charged for this fill, when the exchange publishes one.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fill_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liquidity_role": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LiquidityRole"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "market_id": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price": {
+          "format": "double",
+          "type": "number"
+        },
+        "side": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "format": "double",
+          "type": "number"
+        },
+        "source_channel": {
+          "type": "string"
+        },
+        "tx_hash": {
+          "description": "On-chain transaction hash, when the exchange publishes one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "asset_id",
+        "market_id",
+        "price",
+        "size",
+        "source_channel"
+      ],
+      "title": "ActivityFill",
+      "type": "object"
+    },
+    "ActivityTrade": {
+      "description": "Activity events still carried inside `WsUpdate::Trade` / `WsUpdate::Fill`. Retained as a typed payload alongside the stream rather than as a separate per-token surface.\n\n`exchange_ts_ms` is exchange-authoritative millis since epoch — uniform with `WsUpdate::{Snapshot, Delta}::exchange_ts`, so every timestamp on the WS surface is the same type (`u64` millis). `chrono::DateTime` was more expressive but cost a representation mismatch at every FFI boundary.",
+      "properties": {
+        "aggressor_side": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset_id": {
+          "type": "string"
+        },
+        "exchange_ts_ms": {
+          "description": "Exchange-authoritative timestamp (millis since epoch).",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "fee_rate_bps": {
+          "description": "Fee rate in basis points (e.g. 0 = no fee, 200 = 2%). Polymarket `last_trade_price` events populate this.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "market_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price": {
+          "format": "double",
+          "type": "number"
+        },
+        "side": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "format": "double",
+          "type": "number"
+        },
+        "source_channel": {
+          "type": "string"
+        },
+        "trade_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "asset_id",
+        "market_id",
+        "price",
+        "size",
+        "source_channel"
+      ],
+      "title": "ActivityTrade",
+      "type": "object"
+    },
+    "CreateOrderRequest": {
+      "description": "Input for `create_order`.",
+      "properties": {
+        "asset_id": {
+          "description": "The orderable asset — Kalshi market ticker or Polymarket CTF token id (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "order_type": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderType"
+            }
+          ],
+          "default": "gtc",
+          "description": "Time-in-force; defaults to `gtc` (options: `gtc`, `ioc`, `fok`)."
+        },
+        "outcome": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderOutcome"
+            }
+          ],
+          "description": "Outcome to trade. Options: `yes`, `no`, or `label: \"<name>\"` (Polymarket categorical markets only)."
+        },
+        "price": {
+          "description": "Limit price as YES probability in `(0, 1)` (e.g. `0.62`).",
+          "format": "double",
+          "type": "number"
+        },
+        "side": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderSide"
+            }
+          ],
+          "description": "Order direction. Options: `buy`, `sell`."
+        },
+        "size": {
+          "description": "Order size in contracts (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "asset_id",
+        "outcome",
+        "price",
+        "side",
+        "size"
+      ],
+      "title": "CreateOrderRequest",
+      "type": "object"
+    },
+    "CryptoPrice": {
+      "properties": {
+        "source": {
+          "$ref": "#/definitions/CryptoPriceSource"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "value": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "symbol",
+        "timestamp",
+        "value"
+      ],
+      "title": "CryptoPrice",
+      "type": "object"
+    },
+    "CryptoPriceSource": {
+      "enum": [
+        "binance",
+        "chainlink"
+      ],
+      "title": "CryptoPriceSource",
+      "type": "string"
+    },
+    "DepthBuckets": {
+      "description": "Cumulative depth at 10/50/100 bps tiers from mid.",
+      "properties": {
+        "ask_within_100bps": {
+          "description": "Cumulative ask size within 100 bps of mid (contracts).",
+          "format": "double",
+          "type": "number"
+        },
+        "ask_within_10bps": {
+          "description": "Cumulative ask size within 10 bps of mid (contracts).",
+          "format": "double",
+          "type": "number"
+        },
+        "ask_within_50bps": {
+          "description": "Cumulative ask size within 50 bps of mid (contracts).",
+          "format": "double",
+          "type": "number"
+        },
+        "bid_within_100bps": {
+          "description": "Cumulative bid size within 100 bps of mid (contracts).",
+          "format": "double",
+          "type": "number"
+        },
+        "bid_within_10bps": {
+          "description": "Cumulative bid size within 10 bps of mid (contracts).",
+          "format": "double",
+          "type": "number"
+        },
+        "bid_within_50bps": {
+          "description": "Cumulative bid size within 50 bps of mid (contracts).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ask_within_100bps",
+        "ask_within_10bps",
+        "ask_within_50bps",
+        "bid_within_100bps",
+        "bid_within_10bps",
+        "bid_within_50bps"
+      ],
+      "title": "DepthBuckets",
+      "type": "object"
+    },
+    "Event": {
+      "description": "A grouping of related markets — one Kalshi event_ticker or one Polymarket event slug.",
+      "properties": {
+        "category": {
+          "description": "Topical category (e.g. `\"Politics\"`); `null` when upstream omits it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Long-form event description; `null` when upstream omits it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end_ts": {
+          "description": "Event end time in UTC.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_updated_ts": {
+          "description": "Last upstream update time in UTC.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "market_tickers": {
+          "default": [],
+          "description": "Tickers of markets under this event (e.g. `[\"KXBTCD-25APR1517\"]`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mutually_exclusive": {
+          "description": "`true` if exactly one child market resolves YES.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "numeric_id": {
+          "description": "Polymarket numeric event id (e.g. `\"12585\"`); `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "open_interest": {
+          "description": "Open interest in USD (e.g. `5000.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "series_ticker": {
+          "description": "Parent series ticker (e.g. `\"KXPRES\"`); `null` when the event has no parent series.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_ts": {
+          "description": "Event start time in UTC.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Upstream lifecycle string (e.g. `\"open\"`); `null` when upstream omits it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ticker": {
+          "description": "Native event identifier — Kalshi event ticker or Polymarket event slug (e.g. `\"KXPRES-2028\"`).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Human-readable event title (e.g. `\"2028 US Presidential Election\"`).",
+          "type": "string"
+        },
+        "volume": {
+          "description": "Lifetime trading volume in USD (e.g. `12345.67`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ticker",
+        "title"
+      ],
+      "type": "object"
+    },
+    "ExchangeInfo": {
+      "properties": {
+        "has_approvals": {
+          "type": "boolean"
+        },
+        "has_cancel_all_orders": {
+          "type": "boolean"
+        },
+        "has_cancel_order": {
+          "type": "boolean"
+        },
+        "has_create_order": {
+          "type": "boolean"
+        },
+        "has_create_orders_batch": {
+          "type": "boolean"
+        },
+        "has_fetch_balance": {
+          "type": "boolean"
+        },
+        "has_fetch_fills": {
+          "type": "boolean"
+        },
+        "has_fetch_market_lineage": {
+          "type": "boolean"
+        },
+        "has_fetch_markets": {
+          "type": "boolean"
+        },
+        "has_fetch_orderbook": {
+          "type": "boolean"
+        },
+        "has_fetch_orderbooks_batch": {
+          "type": "boolean"
+        },
+        "has_fetch_positions": {
+          "type": "boolean"
+        },
+        "has_fetch_server_time": {
+          "type": "boolean"
+        },
+        "has_fetch_trades": {
+          "type": "boolean"
+        },
+        "has_refresh_balance": {
+          "type": "boolean"
+        },
+        "has_websocket": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "has_approvals",
+        "has_cancel_all_orders",
+        "has_cancel_order",
+        "has_create_order",
+        "has_create_orders_batch",
+        "has_fetch_balance",
+        "has_fetch_fills",
+        "has_fetch_market_lineage",
+        "has_fetch_markets",
+        "has_fetch_orderbook",
+        "has_fetch_orderbooks_batch",
+        "has_fetch_positions",
+        "has_fetch_server_time",
+        "has_fetch_trades",
+        "has_refresh_balance",
+        "has_websocket",
+        "id",
+        "name"
+      ],
+      "title": "ExchangeInfo",
+      "type": "object"
+    },
+    "FetchMarketsParams": {
+      "description": "Filters for `fetch_markets`. All fields are optional.",
+      "properties": {
+        "cursor": {
+          "default": null,
+          "description": "Opaque cursor returned by a prior page (e.g. `\"eyJvIjoxMDB9\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event_ticker": {
+          "default": null,
+          "description": "Fetch all markets in this event — Kalshi event ticker or Polymarket event slug (e.g. `\"KXBTC-25MAR14\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "description": "Page size; clamped to per-exchange caps (Kalshi 1000, Polymarket 500) (e.g. `100`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "market_tickers": {
+          "default": [],
+          "description": "Fetch only these market tickers — Kalshi tickers or Polymarket slugs (e.g. `[\"KXBTCD-25APR1517\"]`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "series_ticker": {
+          "default": null,
+          "description": "Fetch only markets in this Kalshi series ticker (e.g. `\"KXBTC\"`); ignored on Polymarket today.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MarketStatusFilter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Status filter; defaults to `active` (options: `active`, `closed`, `resolved`, `all`)."
+        }
+      },
+      "title": "FetchMarketsParams",
+      "type": "object"
+    },
+    "Fill": {
+      "description": "A single fill (trade execution) from one of the caller's orders.",
+      "properties": {
+        "created_at": {
+          "description": "Fill execution time (UTC) (e.g. `\"2026-04-25T12:00:00Z\"`).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "fee": {
+          "description": "Fee paid in quote dollars (e.g. `0.07`).",
+          "format": "double",
+          "type": "number"
+        },
+        "fill_id": {
+          "description": "Globally-unique fill id (e.g. `\"f-9c2...\"`).",
+          "type": "string"
+        },
+        "is_taker": {
+          "description": "`true` if the caller took liquidity, `false` if they made it.",
+          "type": "boolean"
+        },
+        "market_ticker": {
+          "description": "Unified market ticker the fill belongs to (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "order_id": {
+          "description": "Parent order id (e.g. `\"a1b2c3d4-...\"`).",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Outcome label as published by the exchange (e.g. `\"Yes\"`, `\"No\"`).",
+          "type": "string"
+        },
+        "price": {
+          "description": "Fill price as YES probability in `(0, 1)` (e.g. `0.62`).",
+          "format": "double",
+          "type": "number"
+        },
+        "side": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderSide"
+            }
+          ],
+          "description": "Order direction. Options: `buy`, `sell`."
+        },
+        "size": {
+          "description": "Filled size in contracts (e.g. `25.0`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "created_at",
+        "fee",
+        "fill_id",
+        "is_taker",
+        "market_ticker",
+        "order_id",
+        "outcome",
+        "price",
+        "side",
+        "size"
+      ],
+      "title": "Fill",
+      "type": "object"
+    },
+    "InvalidationReason": {
+      "description": "Why a specific book was invalidated — handed to users so they can decide whether to alert, log, or handle it silently.",
+      "oneOf": [
+        {
+          "enum": [
+            "Reconnect",
+            "Lag",
+            "ExchangeReset"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "SequenceGap": {
+              "properties": {
+                "expected": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "received": {
+                  "format": "uint64",
+                  "minimum": 0.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "expected",
+                "received"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "SequenceGap"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LevelCount": {
+      "description": "Per-side resting-level counts.",
+      "properties": {
+        "asks": {
+          "description": "Number of ask levels (e.g. `12`).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "bids": {
+          "description": "Number of bid levels (e.g. `12`).",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "asks",
+        "bids"
+      ],
+      "title": "LevelCount",
+      "type": "object"
+    },
+    "LiquidityRole": {
+      "description": "Whether a fill provided liquidity (`maker`) or took it (`taker`).",
+      "enum": [
+        "maker",
+        "taker"
+      ],
+      "type": "string"
+    },
+    "Market": {
+      "description": "A prediction market on the unified surface. Prices are YES probabilities in `[0, 1]`.",
+      "properties": {
+        "best_ask": {
+          "description": "Best ask as YES probability in `[0, 1]` (e.g. `0.63`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "best_bid": {
+          "description": "Best bid as YES probability in `[0, 1]` (e.g. `0.61`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "close_time": {
+          "description": "Market close time in UTC (e.g. `\"2026-04-25T20:00:00Z\"`).",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "condition_id": {
+          "description": "Polymarket CTF condition id (e.g. `\"0xabc...\"`); `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "description": "Market creation time in UTC.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event_ticker": {
+          "description": "Parent event ticker — Kalshi event_ticker or Polymarket event slug (e.g. `\"KXBTC-25MAR14\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exchange": {
+          "description": "Source exchange. Options: `kalshi`, `polymarket`.",
+          "type": "string"
+        },
+        "last_trade_price": {
+          "description": "Last trade price as YES probability in `[0, 1]` (e.g. `0.62`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "market_type": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MarketType"
+            }
+          ],
+          "description": "Outcome shape. Options: `binary`, `categorical`, `scalar`."
+        },
+        "min_order_size": {
+          "description": "Minimum order size in contracts (e.g. `1.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "neg_risk": {
+          "description": "Polymarket neg-risk flag; `null` on Kalshi.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "neg_risk_market_id": {
+          "description": "Polymarket neg-risk market id; `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numeric_id": {
+          "description": "Polymarket numeric DB id used for REST deep-links (e.g. `\"1031769\"`); `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "open_time": {
+          "description": "Market open time in UTC.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "openpx_id": {
+          "description": "OpenPX primary key in `<exchange>:<ticker>` form (e.g. `\"kalshi:KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "outcomes": {
+          "default": [],
+          "description": "Ordered outcomes; binary markets have two (`\"Yes\"`, `\"No\"`), categorical have N.",
+          "items": {
+            "$ref": "#/definitions/Outcome"
+          },
+          "type": "array"
+        },
+        "result": {
+          "description": "Winning outcome label after settlement (e.g. `\"Yes\"`); `null` until resolved.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rules": {
+          "description": "Resolution rules in plain text; `null` when upstream omits them.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "settlement_time": {
+          "description": "Settlement time in UTC; `null` until the market resolves on-chain.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MarketStatus"
+            }
+          ],
+          "description": "Lifecycle state. Options: `active`, `closed`, `resolved`."
+        },
+        "tick_size": {
+          "description": "Minimum price increment in dollars (e.g. `0.01`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ticker": {
+          "description": "Native ticker — Kalshi market ticker or Polymarket slug (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Human-readable market title (e.g. `\"Will BTC close above $100k on Apr 15?\"`).",
+          "type": "string"
+        },
+        "volume": {
+          "description": "Lifetime trading volume in USD (e.g. `12345.67`).",
+          "format": "double",
+          "type": "number"
+        },
+        "volume_24h": {
+          "description": "24-hour trading volume in USD; `null` when upstream omits it.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "exchange",
+        "market_type",
+        "openpx_id",
+        "status",
+        "ticker",
+        "title",
+        "volume"
+      ],
+      "type": "object"
+    },
+    "MarketLineage": {
+      "description": "A market plus its parent event and series.",
+      "properties": {
+        "event": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Event"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Parent event; `null` if the market is standalone or the parent is missing upstream."
+        },
+        "market": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Market"
+            }
+          ],
+          "description": "The market itself."
+        },
+        "series": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Series"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Parent series; `null` if the event is standalone or the parent is missing upstream."
+        }
+      },
+      "required": [
+        "market"
+      ],
+      "title": "MarketLineage",
+      "type": "object"
+    },
+    "MarketStatus": {
+      "description": "Market lifecycle state. Options: `active`, `closed`, `resolved`.",
+      "enum": [
+        "active",
+        "closed",
+        "resolved"
+      ],
+      "type": "string"
+    },
+    "MarketStatusFilter": {
+      "description": "Market status filter for `fetch_markets`. Options: `active`, `closed`, `resolved`, `all`.",
+      "enum": [
+        "active",
+        "closed",
+        "resolved",
+        "all"
+      ],
+      "type": "string"
+    },
+    "MarketTrade": {
+      "description": "A public trade off the market tape.",
+      "properties": {
+        "aggressor_side": {
+          "description": "Direction of the taker relative to YES. Options: `buy`, `sell`; `null` when unknown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exchange_ts": {
+          "description": "Upstream trade time in UTC (e.g. `\"2026-04-25T12:00:00Z\"`).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "id": {
+          "description": "Globally-unique exchange trade id (e.g. `\"t-9c2...\"`).",
+          "type": "string"
+        },
+        "no_price": {
+          "description": "NO-side reference price for binary markets (e.g. `0.38`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "openpx_ts": {
+          "description": "Wall-clock time OpenPX served the trade (UTC).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Outcome label (e.g. `\"Yes\"`, `\"No\"`); `null` when not exposed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price": {
+          "description": "Trade price as YES probability in `[0, 1]` (e.g. `0.62`).",
+          "format": "double",
+          "type": "number"
+        },
+        "size": {
+          "description": "Filled size in contracts (e.g. `25.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "taker_address": {
+          "description": "Polymarket taker wallet address (e.g. `\"0x...\"`); `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "yes_price": {
+          "description": "YES-side reference price for binary markets (e.g. `0.62`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "exchange_ts",
+        "id",
+        "openpx_ts",
+        "price",
+        "size"
+      ],
+      "title": "MarketTrade",
+      "type": "object"
+    },
+    "MarketType": {
+      "description": "Shape of a market's outcomes. Options: `binary`, `categorical`, `scalar`.",
+      "enum": [
+        "binary",
+        "categorical",
+        "scalar"
+      ],
+      "type": "string"
+    },
+    "MaxGap": {
+      "description": "Largest consecutive-level price gap per side.",
+      "properties": {
+        "ask_gap_bps": {
+          "description": "Max ask-side gap in basis points (e.g. `25.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bid_gap_bps": {
+          "description": "Max bid-side gap in basis points (e.g. `25.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "title": "MaxGap",
+      "type": "object"
+    },
+    "Order": {
+      "description": "An order on the unified surface.",
+      "properties": {
+        "created_at": {
+          "description": "Order creation time (UTC) (e.g. `\"2026-04-25T12:00:00Z\"`).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "fee": {
+          "default": null,
+          "description": "Volume-weighted per-contract fee in quote dollars; `null` on Polymarket and on unfilled orders.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "filled": {
+          "description": "Cumulative filled size in contracts (e.g. `25.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "Globally-unique exchange order id (e.g. `\"a1b2c3d4-...\"`).",
+          "type": "string"
+        },
+        "market_ticker": {
+          "description": "Unified market ticker the order belongs to (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Outcome label as published by the exchange (e.g. `\"Yes\"`, `\"No\"`, or a categorical label).",
+          "type": "string"
+        },
+        "price": {
+          "description": "Limit price as YES probability in `(0, 1)` (e.g. `0.62`).",
+          "format": "double",
+          "type": "number"
+        },
+        "side": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderSide"
+            }
+          ],
+          "description": "Order direction. Options: `buy`, `sell`."
+        },
+        "size": {
+          "description": "Order size in contracts (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrderStatus"
+            }
+          ],
+          "description": "Order lifecycle state. Options: `pending`, `open`, `filled`, `partially_filled`, `cancelled`, `rejected`."
+        },
+        "updated_at": {
+          "default": null,
+          "description": "Last update time (UTC); `null` if untouched since creation.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "created_at",
+        "filled",
+        "id",
+        "market_ticker",
+        "outcome",
+        "price",
+        "side",
+        "size",
+        "status"
+      ],
+      "title": "Order",
+      "type": "object"
+    },
+    "OrderOutcome": {
+      "description": "Outcome targeted by an order. Options: `yes`, `no`, or `label: \"<name>\"` for categorical Polymarket markets.",
+      "oneOf": [
+        {
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "type": "object"
+        }
+      ],
+      "title": "OrderOutcome"
+    },
+    "OrderSide": {
+      "description": "Order direction. Options: `buy`, `sell`.",
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "type": "string"
+    },
+    "OrderStatus": {
+      "description": "Order lifecycle state. Options: `pending`, `open`, `filled`, `partially_filled`, `cancelled`, `rejected`.",
+      "enum": [
+        "pending",
+        "open",
+        "filled",
+        "partially_filled",
+        "cancelled",
+        "rejected"
+      ],
+      "title": "OrderStatus",
+      "type": "string"
+    },
+    "OrderType": {
+      "description": "Time-in-force. Options: `gtc` (rests on book), `ioc` (fill-now-or-cancel-rest), `fok` (all-or-nothing).",
+      "enum": [
+        "gtc",
+        "ioc",
+        "fok"
+      ],
+      "type": "string"
+    },
+    "Orderbook": {
+      "description": "Full-depth L2 orderbook for one asset.",
+      "properties": {
+        "asks": {
+          "description": "Ask levels, sorted ascending by price.",
+          "items": {
+            "$ref": "#/definitions/PriceLevel"
+          },
+          "type": "array"
+        },
+        "asset_id": {
+          "description": "The orderable asset — Kalshi market ticker or Polymarket CTF token id (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "bids": {
+          "description": "Bid levels, sorted descending by price.",
+          "items": {
+            "$ref": "#/definitions/PriceLevel"
+          },
+          "type": "array"
+        },
+        "hash": {
+          "description": "Polymarket book-state hash for replay integrity; `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_update_id": {
+          "description": "Monotonic sequence id from upstream; `null` when not provided.",
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "timestamp": {
+          "description": "Upstream snapshot time in UTC (e.g. `\"2026-04-25T12:00:00Z\"`).",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "asks",
+        "asset_id",
+        "bids"
+      ],
+      "type": "object"
+    },
+    "OrderbookImpact": {
+      "description": "Slippage curve at one requested size.",
+      "properties": {
+        "asset_id": {
+          "description": "Orderable asset id (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "buy_avg_price": {
+          "description": "Average fill price hitting asks (e.g. `0.625`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "buy_fill_pct": {
+          "description": "Buy-side fill percentage in `[0, 100]` (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "buy_slippage_bps": {
+          "description": "Buy-side slippage vs mid in basis points (e.g. `80.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "exchange_ts": {
+          "description": "Upstream snapshot time in UTC; `null` when not provided.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mid": {
+          "description": "Mid price as YES probability (e.g. `0.62`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "openpx_ts": {
+          "description": "Wall-clock time OpenPX served the response (UTC).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "sell_avg_price": {
+          "description": "Average fill price hitting bids (e.g. `0.615`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sell_fill_pct": {
+          "description": "Sell-side fill percentage in `[0, 100]` (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "sell_slippage_bps": {
+          "description": "Sell-side slippage vs mid in basis points (e.g. `80.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "Requested order size in contracts (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "asset_id",
+        "buy_fill_pct",
+        "openpx_ts",
+        "sell_fill_pct",
+        "size"
+      ],
+      "title": "OrderbookImpact",
+      "type": "object"
+    },
+    "OrderbookMicrostructure": {
+      "description": "Microstructure signals for one orderbook.",
+      "properties": {
+        "ask_slope": {
+          "description": "OLS slope of cumulative ask size vs distance-from-mid (e.g. `12.5`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "asset_id": {
+          "description": "Orderable asset id (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "bid_slope": {
+          "description": "OLS slope of cumulative bid size vs distance-from-mid (e.g. `12.5`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "depth_buckets": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/DepthBuckets"
+            }
+          ],
+          "description": "Cumulative depth at 10/50/100 bps from mid."
+        },
+        "exchange_ts": {
+          "description": "Upstream snapshot time in UTC; `null` when not provided.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level_count": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/LevelCount"
+            }
+          ],
+          "description": "Number of levels per side."
+        },
+        "max_gap": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MaxGap"
+            }
+          ],
+          "description": "Largest consecutive-level price gap on each side, in basis points."
+        },
+        "openpx_ts": {
+          "description": "Wall-clock time OpenPX served the response (UTC).",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset_id",
+        "depth_buckets",
+        "level_count",
+        "max_gap",
+        "openpx_ts"
+      ],
+      "title": "OrderbookMicrostructure",
+      "type": "object"
+    },
+    "OrderbookStats": {
+      "description": "Top-of-book snapshot stats for one asset.",
+      "properties": {
+        "ask_depth": {
+          "description": "Total resting ask size in contracts (e.g. `1000.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "asset_id": {
+          "description": "Orderable asset id (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "best_ask": {
+          "description": "Best ask as YES probability (e.g. `0.63`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "best_bid": {
+          "description": "Best bid as YES probability (e.g. `0.61`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bid_depth": {
+          "description": "Total resting bid size in contracts (e.g. `1000.0`).",
+          "format": "double",
+          "type": "number"
+        },
+        "exchange_ts": {
+          "description": "Upstream snapshot time in UTC; `null` when not provided.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imbalance": {
+          "description": "Top-10 imbalance in `[-1, 1]` (positive = bid-heavy) (e.g. `0.12`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mid": {
+          "description": "Mid price as YES probability (e.g. `0.62`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "openpx_ts": {
+          "description": "Wall-clock time OpenPX served the response (UTC).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "spread_bps": {
+          "description": "Spread in basis points relative to mid (e.g. `400.0`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weighted_mid": {
+          "description": "Size-weighted mid using the top-10 levels (e.g. `0.62`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ask_depth",
+        "asset_id",
+        "bid_depth",
+        "openpx_ts"
+      ],
+      "title": "OrderbookStats",
+      "type": "object"
+    },
+    "Outcome": {
+      "description": "One outcome of a prediction market.",
+      "properties": {
+        "label": {
+          "description": "Outcome label (e.g. `\"Yes\"`, `\"No\"`, or a categorical option name).",
+          "type": "string"
+        },
+        "price": {
+          "description": "Current price as YES probability in `[0, 1]` (e.g. `0.62`); `null` when not yet quoted.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "token_id": {
+          "description": "Polymarket CTF token id used for per-outcome orderbook subscriptions; `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "type": "object"
+    },
+    "Position": {
+      "description": "An open position held by the caller.",
+      "properties": {
+        "average_price": {
+          "description": "Volume-weighted average entry price as YES probability in `[0, 1]` (e.g. `0.55`).",
+          "format": "double",
+          "type": "number"
+        },
+        "current_price": {
+          "description": "Current mark price as YES probability in `[0, 1]` (e.g. `0.62`).",
+          "format": "double",
+          "type": "number"
+        },
+        "market_ticker": {
+          "description": "Unified market ticker the position is held on (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Outcome label as published by the exchange (e.g. `\"Yes\"`, `\"No\"`).",
+          "type": "string"
+        },
+        "size": {
+          "description": "Number of contracts held (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "average_price",
+        "current_price",
+        "market_ticker",
+        "outcome",
+        "size"
+      ],
+      "title": "Position",
+      "type": "object"
+    },
+    "PriceLevel": {
+      "description": "A single resting orderbook level.",
+      "properties": {
+        "price": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/number"
+            }
+          ],
+          "description": "Price as YES probability in `[0, 1]` (e.g. `0.62`)."
+        },
+        "size": {
+          "description": "Resting size at this price in contracts (e.g. `100.0`).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "price",
+        "size"
+      ],
+      "type": "object"
+    },
+    "PriceLevelChange": {
+      "description": "One price-level update; `size > 0` sets the level, `size == 0` removes it.",
+      "properties": {
+        "price": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/number"
+            }
+          ],
+          "description": "Price as YES probability in `[0, 1]` (e.g. `0.62`)."
+        },
+        "side": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/PriceLevelSide"
+            }
+          ],
+          "description": "Which side. Options: `bid`, `ask`."
+        },
+        "size": {
+          "description": "New size at this price in contracts; `0` removes the level.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "price",
+        "side",
+        "size"
+      ],
+      "type": "object"
+    },
+    "PriceLevelSide": {
+      "description": "Side of an orderbook level. Options: `bid`, `ask`.",
+      "enum": [
+        "bid",
+        "ask"
+      ],
+      "type": "string"
+    },
+    "Series": {
+      "description": "A recurring family of events (e.g. a weekly inflation reading or sports season).",
+      "properties": {
+        "category": {
+          "description": "Topical category (e.g. `\"Politics\"`); `null` when upstream omits it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee_type": {
+          "description": "Fee schedule label (e.g. `\"flat\"`); `null` when upstream omits it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frequency": {
+          "description": "Cadence string (e.g. `\"weekly\"`); `null` when upstream omits it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_updated_ts": {
+          "description": "Last upstream update time in UTC.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numeric_id": {
+          "description": "Polymarket numeric series id (e.g. `\"10345\"`); `null` on Kalshi.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "settlement_sources": {
+          "default": [],
+          "description": "Resolution sources used by the exchange (e.g. `[{\"name\": \"BLS\", \"url\": \"...\"}]`).",
+          "items": {
+            "$ref": "#/definitions/SettlementSource"
+          },
+          "type": "array"
+        },
+        "tags": {
+          "default": [],
+          "description": "Free-form tags (e.g. `[\"macro\", \"fed\"]`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ticker": {
+          "description": "Native series identifier — Kalshi series ticker or Polymarket series ticker/slug (e.g. `\"KXPRES\"`).",
+          "type": "string"
+        },
+        "title": {
+          "description": "Human-readable series title (e.g. `\"US Presidential Election\"`).",
+          "type": "string"
+        },
+        "volume": {
+          "description": "Lifetime trading volume in USD across the series (e.g. `123456.78`).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ticker",
+        "title"
+      ],
+      "type": "object"
+    },
+    "SessionEvent": {
+      "description": "Connection-level events, emitted on a channel separate from `WsUpdate` so a reconnect is observable as a single global signal rather than per-market.",
+      "oneOf": [
+        {
+          "description": "Initial socket establishment.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "Connected"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Socket re-established after an outage — `gap_ms` is the wall-clock interval since the last received message.",
+          "properties": {
+            "gap_ms": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "Reconnected"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "gap_ms",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Slow consumer dropped messages — every affected book is invalidated and must be rebuilt from the next `Snapshot`.",
+          "properties": {
+            "dropped": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "first_seq": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "Lagged"
+              ],
+              "type": "string"
+            },
+            "last_seq": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "dropped",
+            "first_seq",
+            "kind",
+            "last_seq"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A specific market's book is no longer trustworthy — drop cache and wait for next `Snapshot` (reasons: `Reconnect`, `Lag`, `SequenceGap`, `ExchangeReset`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "BookInvalidated"
+              ],
+              "type": "string"
+            },
+            "market_id": {
+              "type": "string"
+            },
+            "reason": {
+              "$ref": "#/definitions/InvalidationReason"
+            }
+          },
+          "required": [
+            "kind",
+            "market_id",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A non-fatal error observed on the connection (session continues).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "Error"
+              ],
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        }
+      ],
+      "title": "SessionEvent"
+    },
+    "SettlementSource": {
+      "description": "Reference used by the exchange to settle a series.",
+      "properties": {
+        "name": {
+          "description": "Display name of the source (e.g. `\"Bureau of Labor Statistics\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "Source URL (e.g. `\"https://www.bls.gov/cpi/\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SportResult": {
+      "description": "Real-time sports score/state from the Polymarket Sports WebSocket. Serializes as snake_case for end-users; aliases accept the upstream camelCase.",
+      "properties": {
+        "away_team": {
+          "type": "string"
+        },
+        "elapsed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ended": {
+          "type": "boolean"
+        },
+        "finished_timestamp": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "game_id": {
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "home_team": {
+          "type": "string"
+        },
+        "league_abbreviation": {
+          "type": "string"
+        },
+        "live": {
+          "type": "boolean"
+        },
+        "period": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slug": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "turn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "away_team",
+        "ended",
+        "game_id",
+        "home_team",
+        "league_abbreviation",
+        "live",
+        "slug",
+        "status"
+      ],
+      "title": "SportResult",
+      "type": "object"
+    },
+    "TradesRequest": {
+      "description": "Request for `fetch_trades` — recent public trades (\"tape\") for one market.",
+      "properties": {
+        "asset_id": {
+          "description": "Market identifier — Kalshi market ticker or Polymarket Gamma slug (e.g. `\"KXBTCD-25APR1517\"`).",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "Opaque cursor returned by a prior page (e.g. `\"eyJvIjoxMDB9\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end_ts": {
+          "description": "Inclusive upper bound, unix seconds (e.g. `1714608000`).",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "limit": {
+          "description": "Max trades to return; capped at 1000 (Kalshi) / 500 (Polymarket) (e.g. `100`).",
+          "format": "uint",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_ts": {
+          "description": "Inclusive lower bound, unix seconds (e.g. `1714521600`).",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "asset_id"
+      ],
+      "title": "TradesRequest",
+      "type": "object"
+    },
+    "WsUpdate": {
+      "description": "Every per-market event the WebSocket surface emits. Closed tagged union; no untyped escape hatch in the stable enum. If an exchange grows a payload we want to surface in raw form, add a separate `raw_events()` stream rather than another `WsUpdate` variant — keeps consumer `match` exhaustiveness honest.",
+      "oneOf": [
+        {
+          "description": "Full orderbook snapshot — replace any cached book for `(market_id, asset_id)`.",
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "book": {
+              "$ref": "#/definitions/Orderbook"
+            },
+            "exchange_ts": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "Snapshot"
+              ],
+              "type": "string"
+            },
+            "local_ts_ms": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "market_id": {
+              "type": "string"
+            },
+            "seq": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "asset_id",
+            "book",
+            "kind",
+            "local_ts_ms",
+            "market_id",
+            "seq"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Incremental change to an existing book — apply in-place.",
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "changes": {
+              "items": {
+                "$ref": "#/definitions/PriceLevelChange"
+              },
+              "type": "array"
+            },
+            "exchange_ts": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "Delta"
+              ],
+              "type": "string"
+            },
+            "local_ts_ms": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "market_id": {
+              "type": "string"
+            },
+            "seq": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "asset_id",
+            "changes",
+            "kind",
+            "local_ts_ms",
+            "market_id",
+            "seq"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Book invalidation — drop the cached book and wait for the next `Snapshot`.",
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "Clear"
+              ],
+              "type": "string"
+            },
+            "local_ts_ms": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "market_id": {
+              "type": "string"
+            },
+            "reason": {
+              "$ref": "#/definitions/InvalidationReason"
+            },
+            "seq": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "asset_id",
+            "kind",
+            "local_ts_ms",
+            "market_id",
+            "reason",
+            "seq"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A public trade (any counterparty), not tied to a local order.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "Trade"
+              ],
+              "type": "string"
+            },
+            "local_ts_ms": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "trade": {
+              "$ref": "#/definitions/ActivityTrade"
+            }
+          },
+          "required": [
+            "kind",
+            "local_ts_ms",
+            "trade"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A fill on one of the authenticated user's orders.",
+          "properties": {
+            "fill": {
+              "$ref": "#/definitions/ActivityFill"
+            },
+            "kind": {
+              "enum": [
+                "Fill"
+              ],
+              "type": "string"
+            },
+            "local_ts_ms": {
+              "format": "uint64",
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "fill",
+            "kind",
+            "local_ts_ms"
+          ],
+          "type": "object"
+        }
+      ],
+      "title": "WsUpdate"
+    },
+    "number": {
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "description": "Auto-generated JSON Schema for OpenPX core types",
+  "title": "OpenPX"
+}
