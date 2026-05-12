@@ -1,0 +1,58 @@
+name: Publish to npm
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+          cache: "npm"
+
+      - name: Detect version
+        id: ver
+        run: |
+          VERSION=$(jq -r .version package.json)
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          if npm view "@openpx/mcp@${VERSION}" version >/dev/null 2>&1; then
+            echo "already_published=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Skip if version already on npm
+        if: steps.ver.outputs.already_published == 'true'
+        run: echo "@openpx/mcp@${{ steps.ver.outputs.version }} already published."
+
+      - name: Install
+        if: steps.ver.outputs.already_published != 'true'
+        run: npm ci
+
+      - name: Build + test
+        if: steps.ver.outputs.already_published != 'true'
+        run: |
+          npm run build
+          npm test
+
+      - name: Publish
+        if: steps.ver.outputs.already_published != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance
+
+      - name: Tag release
+        if: steps.ver.outputs.already_published != 'true'
+        run: |
+          git tag "v${{ steps.ver.outputs.version }}"
+          git push origin "v${{ steps.ver.outputs.version }}"

@@ -1,0 +1,89 @@
+name: Sync openpx specs
+
+on:
+  repository_dispatch:
+    types: [openpx-released]
+  schedule:
+    # Daily fallback in case the dispatch is missed.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "openpx git ref to sync from (tag, branch, or sha)"
+        required: false
+        default: "main"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Resolve openpx ref
+        id: ref
+        run: |
+          if [ -n "${{ github.event.client_payload.tag }}" ]; then
+            echo "ref=${{ github.event.client_payload.tag }}" >> $GITHUB_OUTPUT
+          elif [ -n "${{ inputs.ref }}" ]; then
+            echo "ref=${{ inputs.ref }}" >> $GITHUB_OUTPUT
+          else
+            # Scheduled run: query latest release tag
+            LATEST=$(curl -sf https://api.github.com/repos/openpx-trade/openpx/releases/latest | jq -r .tag_name)
+            echo "ref=${LATEST}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Compare with bundled version
+        id: check
+        run: |
+          REMOTE_VERSION=$(curl -sf "https://raw.githubusercontent.com/openpx-trade/openpx/${{ steps.ref.outputs.ref }}/docs/openpx.openapi.yaml" | grep -E "^  version:" | head -1 | awk '{print $2}')
+          LOCAL_VERSION=$(jq -r .openpx_version specs/version.json)
+          echo "remote=${REMOTE_VERSION}" >> $GITHUB_OUTPUT
+          echo "local=${LOCAL_VERSION}" >> $GITHUB_OUTPUT
+          if [ "${REMOTE_VERSION}" = "${LOCAL_VERSION}" ]; then
+            echo "skip=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Skip if up to date
+        if: steps.check.outputs.skip == 'true'
+        run: echo "Already at openpx ${{ steps.check.outputs.local }} — nothing to do."
+
+      - name: Install
+        if: steps.check.outputs.skip != 'true'
+        run: npm ci
+
+      - name: Sync specs
+        if: steps.check.outputs.skip != 'true'
+        run: npm run sync-specs -- --from-github ${{ steps.ref.outputs.ref }} --bump-package
+
+      - name: Build + test
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          npm run build
+          npm test
+
+      - name: Open PR
+        if: steps.check.outputs.skip != 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: sync/openpx-${{ steps.check.outputs.remote }}
+          commit-message: "chore: sync openpx specs to ${{ steps.check.outputs.remote }}"
+          title: "Sync openpx specs to ${{ steps.check.outputs.remote }}"
+          body: |
+            Automated sync triggered by openpx ${{ steps.check.outputs.remote }} (was ${{ steps.check.outputs.local }}).
+
+            - Re-vendored `specs/openapi.yaml`, `specs/asyncapi.yaml`, `specs/schema.json`, `specs/llms.txt`, SDK READMEs, setup docs.
+            - Bumped `package.json` to ${{ steps.check.outputs.remote }} to mirror openpx semver.
+
+            Tests passed in CI. Auto-merging on green.
+          labels: automerge

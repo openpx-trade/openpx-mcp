@@ -1,0 +1,2560 @@
+asyncapi: 3.0.0
+info:
+  title: OpenPX WebSocket
+  version: 0.3.0
+  description: "Unified WebSocket streams over prediction-market exchanges. OpenPX is an in-process Rust library; this AsyncAPI\
+    \ document models message shapes for documentation only \u2014 there is no hosted endpoint. The Rust engine translates\
+    \ these messages into each exchange's underlying WS protocol behind the trait."
+  license:
+    name: MIT
+servers:
+  inprocess:
+    host: openpx-engine
+    protocol: ws
+    description: "In-process Tokio channel \u2014 not a real WebSocket. OpenPX dispatches messages directly to your subscribers."
+channels:
+  orderbook:
+    address: /v1/orderbook
+    title: Orderbook Stream
+    description: "Per-market L2 orderbook stream \u2014 `Snapshot` on subscribe, then `Delta` updates."
+    messages:
+      Snapshot:
+        $ref: '#/components/messages/Snapshot'
+      Delta:
+        $ref: '#/components/messages/Delta'
+      Clear:
+        $ref: '#/components/messages/Clear'
+      Connected:
+        $ref: '#/components/messages/Connected'
+      Reconnected:
+        $ref: '#/components/messages/Reconnected'
+      Lagged:
+        $ref: '#/components/messages/Lagged'
+      BookInvalidated:
+        $ref: '#/components/messages/BookInvalidated'
+      Error:
+        $ref: '#/components/messages/Error'
+      orderbook_subscribe:
+        $ref: '#/components/messages/orderbook_subscribe'
+      orderbook_unsubscribe:
+        $ref: '#/components/messages/orderbook_unsubscribe'
+  trades:
+    address: /v1/trades
+    title: Trades Stream
+    description: "Public trade-tape stream \u2014 receive every print as it lands."
+    messages:
+      Trade:
+        $ref: '#/components/messages/Trade'
+      Connected:
+        $ref: '#/components/messages/Connected'
+      Reconnected:
+        $ref: '#/components/messages/Reconnected'
+      Lagged:
+        $ref: '#/components/messages/Lagged'
+      BookInvalidated:
+        $ref: '#/components/messages/BookInvalidated'
+      Error:
+        $ref: '#/components/messages/Error'
+      trades_subscribe:
+        $ref: '#/components/messages/trades_subscribe'
+      trades_unsubscribe:
+        $ref: '#/components/messages/trades_unsubscribe'
+  fills:
+    address: /v1/fills
+    title: Fills Stream
+    description: Authenticated stream of the caller's own order fills (auth required).
+    messages:
+      Fill:
+        $ref: '#/components/messages/Fill'
+      Connected:
+        $ref: '#/components/messages/Connected'
+      Reconnected:
+        $ref: '#/components/messages/Reconnected'
+      Lagged:
+        $ref: '#/components/messages/Lagged'
+      BookInvalidated:
+        $ref: '#/components/messages/BookInvalidated'
+      Error:
+        $ref: '#/components/messages/Error'
+      fills_subscribe:
+        $ref: '#/components/messages/fills_subscribe'
+      fills_unsubscribe:
+        $ref: '#/components/messages/fills_unsubscribe'
+  crypto:
+    address: /v1/crypto
+    title: Crypto Price Stream
+    description: "Public spot-price stream (Polymarket-hosted) \u2014 `source` is `binance` (e.g. `btcusdt`, `solusdt`, `ethusdt`)\
+      \ or `chainlink` (e.g. `btc/usd`, `eth/usd`, `sol/usd`)."
+    messages:
+      CryptoPrice:
+        $ref: '#/components/messages/CryptoPrice'
+      Connected:
+        $ref: '#/components/messages/Connected'
+      Reconnected:
+        $ref: '#/components/messages/Reconnected'
+      Lagged:
+        $ref: '#/components/messages/Lagged'
+      BookInvalidated:
+        $ref: '#/components/messages/BookInvalidated'
+      Error:
+        $ref: '#/components/messages/Error'
+      crypto_subscribe:
+        $ref: '#/components/messages/crypto_subscribe'
+      crypto_unsubscribe:
+        $ref: '#/components/messages/crypto_unsubscribe'
+  sports:
+    address: /v1/sports
+    title: Sports Stream
+    description: "Public live game-state stream (Polymarket-hosted) \u2014 `league` is `nba`, `nfl`, or `mlb`."
+    messages:
+      SportResult:
+        $ref: '#/components/messages/SportResult'
+      Connected:
+        $ref: '#/components/messages/Connected'
+      Reconnected:
+        $ref: '#/components/messages/Reconnected'
+      Lagged:
+        $ref: '#/components/messages/Lagged'
+      BookInvalidated:
+        $ref: '#/components/messages/BookInvalidated'
+      Error:
+        $ref: '#/components/messages/Error'
+      sports_subscribe:
+        $ref: '#/components/messages/sports_subscribe'
+      sports_unsubscribe:
+        $ref: '#/components/messages/sports_unsubscribe'
+operations:
+  orderbook_subscribe:
+    action: send
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Subscribe
+    summary: Add to the active orderbook subscription set
+    messages:
+    - $ref: '#/channels/orderbook/messages/orderbook_subscribe'
+  orderbook_unsubscribe:
+    action: send
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Unsubscribe
+    summary: Remove from the active orderbook subscription set
+    messages:
+    - $ref: '#/channels/orderbook/messages/orderbook_unsubscribe'
+  orderbook_receive_Snapshot:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Snapshot
+    summary: "Full orderbook snapshot \u2014 replace any cached book for `(market_id, asset_id)`."
+    messages:
+    - $ref: '#/channels/orderbook/messages/Snapshot'
+  orderbook_receive_Delta:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Delta
+    summary: "Incremental change to an existing book \u2014 apply in-place."
+    messages:
+    - $ref: '#/channels/orderbook/messages/Delta'
+  orderbook_receive_Clear:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Clear
+    summary: "Book invalidation \u2014 drop the cached book and wait for the next `Snapshot`."
+    messages:
+    - $ref: '#/channels/orderbook/messages/Clear'
+  orderbook_receive_Connected:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Connected
+    summary: Initial socket establishment.
+    messages:
+    - $ref: '#/channels/orderbook/messages/Connected'
+  orderbook_receive_Reconnected:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Reconnected
+    summary: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received message."
+    messages:
+    - $ref: '#/channels/orderbook/messages/Reconnected'
+  orderbook_receive_Lagged:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Lagged
+    summary: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the next `Snapshot`."
+    messages:
+    - $ref: '#/channels/orderbook/messages/Lagged'
+  orderbook_receive_BookInvalidated:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: BookInvalidated
+    summary: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons: `Reconnect`,\
+      \ `Lag`, `SequenceGap`, `ExchangeReset`)."
+    messages:
+    - $ref: '#/channels/orderbook/messages/BookInvalidated'
+  orderbook_receive_Error:
+    action: receive
+    channel:
+      $ref: '#/channels/orderbook'
+    title: Error
+    summary: A non-fatal error observed on the connection (session continues).
+    messages:
+    - $ref: '#/channels/orderbook/messages/Error'
+  trades_subscribe:
+    action: send
+    channel:
+      $ref: '#/channels/trades'
+    title: Subscribe
+    summary: Add to the active trades subscription set
+    messages:
+    - $ref: '#/channels/trades/messages/trades_subscribe'
+  trades_unsubscribe:
+    action: send
+    channel:
+      $ref: '#/channels/trades'
+    title: Unsubscribe
+    summary: Remove from the active trades subscription set
+    messages:
+    - $ref: '#/channels/trades/messages/trades_unsubscribe'
+  trades_receive_Trade:
+    action: receive
+    channel:
+      $ref: '#/channels/trades'
+    title: Trade
+    summary: A public trade (any counterparty), not tied to a local order.
+    messages:
+    - $ref: '#/channels/trades/messages/Trade'
+  trades_receive_Connected:
+    action: receive
+    channel:
+      $ref: '#/channels/trades'
+    title: Connected
+    summary: Initial socket establishment.
+    messages:
+    - $ref: '#/channels/trades/messages/Connected'
+  trades_receive_Reconnected:
+    action: receive
+    channel:
+      $ref: '#/channels/trades'
+    title: Reconnected
+    summary: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received message."
+    messages:
+    - $ref: '#/channels/trades/messages/Reconnected'
+  trades_receive_Lagged:
+    action: receive
+    channel:
+      $ref: '#/channels/trades'
+    title: Lagged
+    summary: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the next `Snapshot`."
+    messages:
+    - $ref: '#/channels/trades/messages/Lagged'
+  trades_receive_BookInvalidated:
+    action: receive
+    channel:
+      $ref: '#/channels/trades'
+    title: BookInvalidated
+    summary: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons: `Reconnect`,\
+      \ `Lag`, `SequenceGap`, `ExchangeReset`)."
+    messages:
+    - $ref: '#/channels/trades/messages/BookInvalidated'
+  trades_receive_Error:
+    action: receive
+    channel:
+      $ref: '#/channels/trades'
+    title: Error
+    summary: A non-fatal error observed on the connection (session continues).
+    messages:
+    - $ref: '#/channels/trades/messages/Error'
+  fills_subscribe:
+    action: send
+    channel:
+      $ref: '#/channels/fills'
+    title: Subscribe
+    summary: Add to the active fills subscription set
+    messages:
+    - $ref: '#/channels/fills/messages/fills_subscribe'
+  fills_unsubscribe:
+    action: send
+    channel:
+      $ref: '#/channels/fills'
+    title: Unsubscribe
+    summary: Remove from the active fills subscription set
+    messages:
+    - $ref: '#/channels/fills/messages/fills_unsubscribe'
+  fills_receive_Fill:
+    action: receive
+    channel:
+      $ref: '#/channels/fills'
+    title: Fill
+    summary: A fill on one of the authenticated user's orders.
+    messages:
+    - $ref: '#/channels/fills/messages/Fill'
+  fills_receive_Connected:
+    action: receive
+    channel:
+      $ref: '#/channels/fills'
+    title: Connected
+    summary: Initial socket establishment.
+    messages:
+    - $ref: '#/channels/fills/messages/Connected'
+  fills_receive_Reconnected:
+    action: receive
+    channel:
+      $ref: '#/channels/fills'
+    title: Reconnected
+    summary: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received message."
+    messages:
+    - $ref: '#/channels/fills/messages/Reconnected'
+  fills_receive_Lagged:
+    action: receive
+    channel:
+      $ref: '#/channels/fills'
+    title: Lagged
+    summary: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the next `Snapshot`."
+    messages:
+    - $ref: '#/channels/fills/messages/Lagged'
+  fills_receive_BookInvalidated:
+    action: receive
+    channel:
+      $ref: '#/channels/fills'
+    title: BookInvalidated
+    summary: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons: `Reconnect`,\
+      \ `Lag`, `SequenceGap`, `ExchangeReset`)."
+    messages:
+    - $ref: '#/channels/fills/messages/BookInvalidated'
+  fills_receive_Error:
+    action: receive
+    channel:
+      $ref: '#/channels/fills'
+    title: Error
+    summary: A non-fatal error observed on the connection (session continues).
+    messages:
+    - $ref: '#/channels/fills/messages/Error'
+  crypto_subscribe:
+    action: send
+    channel:
+      $ref: '#/channels/crypto'
+    title: Subscribe
+    summary: Add to the active crypto subscription set
+    messages:
+    - $ref: '#/channels/crypto/messages/crypto_subscribe'
+  crypto_unsubscribe:
+    action: send
+    channel:
+      $ref: '#/channels/crypto'
+    title: Unsubscribe
+    summary: Remove from the active crypto subscription set
+    messages:
+    - $ref: '#/channels/crypto/messages/crypto_unsubscribe'
+  crypto_receive_CryptoPrice:
+    action: receive
+    channel:
+      $ref: '#/channels/crypto'
+    title: CryptoPrice
+    summary: Spot price update for a single symbol from `binance` or `chainlink`.
+    messages:
+    - $ref: '#/channels/crypto/messages/CryptoPrice'
+  crypto_receive_Connected:
+    action: receive
+    channel:
+      $ref: '#/channels/crypto'
+    title: Connected
+    summary: Initial socket establishment.
+    messages:
+    - $ref: '#/channels/crypto/messages/Connected'
+  crypto_receive_Reconnected:
+    action: receive
+    channel:
+      $ref: '#/channels/crypto'
+    title: Reconnected
+    summary: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received message."
+    messages:
+    - $ref: '#/channels/crypto/messages/Reconnected'
+  crypto_receive_Lagged:
+    action: receive
+    channel:
+      $ref: '#/channels/crypto'
+    title: Lagged
+    summary: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the next `Snapshot`."
+    messages:
+    - $ref: '#/channels/crypto/messages/Lagged'
+  crypto_receive_BookInvalidated:
+    action: receive
+    channel:
+      $ref: '#/channels/crypto'
+    title: BookInvalidated
+    summary: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons: `Reconnect`,\
+      \ `Lag`, `SequenceGap`, `ExchangeReset`)."
+    messages:
+    - $ref: '#/channels/crypto/messages/BookInvalidated'
+  crypto_receive_Error:
+    action: receive
+    channel:
+      $ref: '#/channels/crypto'
+    title: Error
+    summary: A non-fatal error observed on the connection (session continues).
+    messages:
+    - $ref: '#/channels/crypto/messages/Error'
+  sports_subscribe:
+    action: send
+    channel:
+      $ref: '#/channels/sports'
+    title: Subscribe
+    summary: Add to the active sports subscription set
+    messages:
+    - $ref: '#/channels/sports/messages/sports_subscribe'
+  sports_unsubscribe:
+    action: send
+    channel:
+      $ref: '#/channels/sports'
+    title: Unsubscribe
+    summary: Remove from the active sports subscription set
+    messages:
+    - $ref: '#/channels/sports/messages/sports_unsubscribe'
+  sports_receive_SportResult:
+    action: receive
+    channel:
+      $ref: '#/channels/sports'
+    title: SportResult
+    summary: Live score, period, and clock for a tracked game.
+    messages:
+    - $ref: '#/channels/sports/messages/SportResult'
+  sports_receive_Connected:
+    action: receive
+    channel:
+      $ref: '#/channels/sports'
+    title: Connected
+    summary: Initial socket establishment.
+    messages:
+    - $ref: '#/channels/sports/messages/Connected'
+  sports_receive_Reconnected:
+    action: receive
+    channel:
+      $ref: '#/channels/sports'
+    title: Reconnected
+    summary: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received message."
+    messages:
+    - $ref: '#/channels/sports/messages/Reconnected'
+  sports_receive_Lagged:
+    action: receive
+    channel:
+      $ref: '#/channels/sports'
+    title: Lagged
+    summary: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the next `Snapshot`."
+    messages:
+    - $ref: '#/channels/sports/messages/Lagged'
+  sports_receive_BookInvalidated:
+    action: receive
+    channel:
+      $ref: '#/channels/sports'
+    title: BookInvalidated
+    summary: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons: `Reconnect`,\
+      \ `Lag`, `SequenceGap`, `ExchangeReset`)."
+    messages:
+    - $ref: '#/channels/sports/messages/BookInvalidated'
+  sports_receive_Error:
+    action: receive
+    channel:
+      $ref: '#/channels/sports'
+    title: Error
+    summary: A non-fatal error observed on the connection (session continues).
+    messages:
+    - $ref: '#/channels/sports/messages/Error'
+components:
+  schemas:
+    ActivityFill:
+      properties:
+        asset_id:
+          type: string
+        exchange_ts_ms:
+          description: Exchange-authoritative timestamp (millis since epoch).
+          format: uint64
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        fee:
+          description: Fee charged for this fill, when the exchange publishes one.
+          format: double
+          type:
+          - number
+          - 'null'
+        fill_id:
+          type:
+          - string
+          - 'null'
+        liquidity_role:
+          anyOf:
+          - $ref: '#/components/schemas/LiquidityRole'
+          - type: 'null'
+        market_id:
+          type: string
+        order_id:
+          type:
+          - string
+          - 'null'
+        outcome:
+          type:
+          - string
+          - 'null'
+        price:
+          format: double
+          type: number
+        side:
+          type:
+          - string
+          - 'null'
+        size:
+          format: double
+          type: number
+        source_channel:
+          type: string
+        tx_hash:
+          description: On-chain transaction hash, when the exchange publishes one.
+          type:
+          - string
+          - 'null'
+      required:
+      - asset_id
+      - market_id
+      - price
+      - size
+      - source_channel
+      title: ActivityFill
+      type: object
+    ActivityTrade:
+      description: "Activity events still carried inside `WsUpdate::Trade` / `WsUpdate::Fill`. Retained as a typed payload\
+        \ alongside the stream rather than as a separate per-token surface.\n\n`exchange_ts_ms` is exchange-authoritative\
+        \ millis since epoch \u2014 uniform with `WsUpdate::{Snapshot, Delta}::exchange_ts`, so every timestamp on the WS\
+        \ surface is the same type (`u64` millis). `chrono::DateTime` was more expressive but cost a representation mismatch\
+        \ at every FFI boundary."
+      properties:
+        aggressor_side:
+          type:
+          - string
+          - 'null'
+        asset_id:
+          type: string
+        exchange_ts_ms:
+          description: Exchange-authoritative timestamp (millis since epoch).
+          format: uint64
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        fee_rate_bps:
+          description: Fee rate in basis points (e.g. 0 = no fee, 200 = 2%). Polymarket `last_trade_price` events populate
+            this.
+          format: uint32
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        market_id:
+          type: string
+        outcome:
+          type:
+          - string
+          - 'null'
+        price:
+          format: double
+          type: number
+        side:
+          type:
+          - string
+          - 'null'
+        size:
+          format: double
+          type: number
+        source_channel:
+          type: string
+        trade_id:
+          type:
+          - string
+          - 'null'
+      required:
+      - asset_id
+      - market_id
+      - price
+      - size
+      - source_channel
+      title: ActivityTrade
+      type: object
+    CreateOrderRequest:
+      description: Input for `create_order`.
+      properties:
+        asset_id:
+          description: "The orderable asset \u2014 Kalshi market ticker or Polymarket CTF token id (e.g. `\"KXBTCD-25APR1517\"\
+            `)."
+          type: string
+        order_type:
+          allOf:
+          - $ref: '#/components/schemas/OrderType'
+          default: gtc
+          description: 'Time-in-force; defaults to `gtc` (options: `gtc`, `ioc`, `fok`).'
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OrderOutcome'
+          description: 'Outcome to trade. Options: `yes`, `no`, or `label: "<name>"` (Polymarket categorical markets only).'
+        price:
+          description: Limit price as YES probability in `(0, 1)` (e.g. `0.62`).
+          format: double
+          type: number
+        side:
+          allOf:
+          - $ref: '#/components/schemas/OrderSide'
+          description: 'Order direction. Options: `buy`, `sell`.'
+        size:
+          description: Order size in contracts (e.g. `100.0`).
+          format: double
+          type: number
+      required:
+      - asset_id
+      - outcome
+      - price
+      - side
+      - size
+      title: CreateOrderRequest
+      type: object
+    CryptoPrice:
+      properties:
+        source:
+          $ref: '#/components/schemas/CryptoPriceSource'
+        symbol:
+          type: string
+        timestamp:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        value:
+          format: double
+          type: number
+      required:
+      - source
+      - symbol
+      - timestamp
+      - value
+      title: CryptoPrice
+      type: object
+    CryptoPriceSource:
+      enum:
+      - binance
+      - chainlink
+      title: CryptoPriceSource
+      type: string
+    DepthBuckets:
+      description: Cumulative depth at 10/50/100 bps tiers from mid.
+      properties:
+        ask_within_100bps:
+          description: Cumulative ask size within 100 bps of mid (contracts).
+          format: double
+          type: number
+        ask_within_10bps:
+          description: Cumulative ask size within 10 bps of mid (contracts).
+          format: double
+          type: number
+        ask_within_50bps:
+          description: Cumulative ask size within 50 bps of mid (contracts).
+          format: double
+          type: number
+        bid_within_100bps:
+          description: Cumulative bid size within 100 bps of mid (contracts).
+          format: double
+          type: number
+        bid_within_10bps:
+          description: Cumulative bid size within 10 bps of mid (contracts).
+          format: double
+          type: number
+        bid_within_50bps:
+          description: Cumulative bid size within 50 bps of mid (contracts).
+          format: double
+          type: number
+      required:
+      - ask_within_100bps
+      - ask_within_10bps
+      - ask_within_50bps
+      - bid_within_100bps
+      - bid_within_10bps
+      - bid_within_50bps
+      title: DepthBuckets
+      type: object
+    Event:
+      description: "A grouping of related markets \u2014 one Kalshi event_ticker or one Polymarket event slug."
+      properties:
+        category:
+          description: Topical category (e.g. `"Politics"`); `null` when upstream omits it.
+          type:
+          - string
+          - 'null'
+        description:
+          description: Long-form event description; `null` when upstream omits it.
+          type:
+          - string
+          - 'null'
+        end_ts:
+          description: Event end time in UTC.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        last_updated_ts:
+          description: Last upstream update time in UTC.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        market_tickers:
+          default: []
+          description: Tickers of markets under this event (e.g. `["KXBTCD-25APR1517"]`).
+          items:
+            type: string
+          type: array
+        mutually_exclusive:
+          description: '`true` if exactly one child market resolves YES.'
+          type:
+          - boolean
+          - 'null'
+        numeric_id:
+          description: Polymarket numeric event id (e.g. `"12585"`); `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        open_interest:
+          description: Open interest in USD (e.g. `5000.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+        series_ticker:
+          description: Parent series ticker (e.g. `"KXPRES"`); `null` when the event has no parent series.
+          type:
+          - string
+          - 'null'
+        start_ts:
+          description: Event start time in UTC.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        status:
+          description: Upstream lifecycle string (e.g. `"open"`); `null` when upstream omits it.
+          type:
+          - string
+          - 'null'
+        ticker:
+          description: "Native event identifier \u2014 Kalshi event ticker or Polymarket event slug (e.g. `\"KXPRES-2028\"\
+            `)."
+          type: string
+        title:
+          description: Human-readable event title (e.g. `"2028 US Presidential Election"`).
+          type: string
+        volume:
+          description: Lifetime trading volume in USD (e.g. `12345.67`).
+          format: double
+          type:
+          - number
+          - 'null'
+      required:
+      - ticker
+      - title
+      type: object
+    ExchangeInfo:
+      properties:
+        has_approvals:
+          type: boolean
+        has_cancel_all_orders:
+          type: boolean
+        has_cancel_order:
+          type: boolean
+        has_create_order:
+          type: boolean
+        has_create_orders_batch:
+          type: boolean
+        has_fetch_balance:
+          type: boolean
+        has_fetch_fills:
+          type: boolean
+        has_fetch_market_lineage:
+          type: boolean
+        has_fetch_markets:
+          type: boolean
+        has_fetch_orderbook:
+          type: boolean
+        has_fetch_orderbooks_batch:
+          type: boolean
+        has_fetch_positions:
+          type: boolean
+        has_fetch_server_time:
+          type: boolean
+        has_fetch_trades:
+          type: boolean
+        has_refresh_balance:
+          type: boolean
+        has_websocket:
+          type: boolean
+        id:
+          type: string
+        name:
+          type: string
+      required:
+      - has_approvals
+      - has_cancel_all_orders
+      - has_cancel_order
+      - has_create_order
+      - has_create_orders_batch
+      - has_fetch_balance
+      - has_fetch_fills
+      - has_fetch_market_lineage
+      - has_fetch_markets
+      - has_fetch_orderbook
+      - has_fetch_orderbooks_batch
+      - has_fetch_positions
+      - has_fetch_server_time
+      - has_fetch_trades
+      - has_refresh_balance
+      - has_websocket
+      - id
+      - name
+      title: ExchangeInfo
+      type: object
+    FetchMarketsParams:
+      description: Filters for `fetch_markets`. All fields are optional.
+      properties:
+        cursor:
+          default: null
+          description: Opaque cursor returned by a prior page (e.g. `"eyJvIjoxMDB9"`).
+          type:
+          - string
+          - 'null'
+        event_ticker:
+          default: null
+          description: "Fetch all markets in this event \u2014 Kalshi event ticker or Polymarket event slug (e.g. `\"KXBTC-25MAR14\"\
+            `)."
+          type:
+          - string
+          - 'null'
+        limit:
+          description: Page size; clamped to per-exchange caps (Kalshi 1000, Polymarket 500) (e.g. `100`).
+          format: uint
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        market_tickers:
+          default: []
+          description: "Fetch only these market tickers \u2014 Kalshi tickers or Polymarket slugs (e.g. `[\"KXBTCD-25APR1517\"\
+            ]`)."
+          items:
+            type: string
+          type: array
+        series_ticker:
+          default: null
+          description: Fetch only markets in this Kalshi series ticker (e.g. `"KXBTC"`); ignored on Polymarket today.
+          type:
+          - string
+          - 'null'
+        status:
+          anyOf:
+          - $ref: '#/components/schemas/MarketStatusFilter'
+          - type: 'null'
+          default: null
+          description: 'Status filter; defaults to `active` (options: `active`, `closed`, `resolved`, `all`).'
+      title: FetchMarketsParams
+      type: object
+    Fill:
+      description: A fill on one of the authenticated user's orders.
+      properties:
+        fill:
+          $ref: '#/components/schemas/ActivityFill'
+        kind:
+          enum:
+          - Fill
+          type: string
+        local_ts_ms:
+          format: uint64
+          minimum: 0.0
+          type: integer
+      required:
+      - fill
+      - kind
+      - local_ts_ms
+      type: object
+    InvalidationReason:
+      description: "Why a specific book was invalidated \u2014 handed to users so they can decide whether to alert, log, or\
+        \ handle it silently."
+      oneOf:
+      - enum:
+        - Reconnect
+        - Lag
+        - ExchangeReset
+        type: string
+      - additionalProperties: false
+        properties:
+          SequenceGap:
+            properties:
+              expected:
+                format: uint64
+                minimum: 0.0
+                type: integer
+              received:
+                format: uint64
+                minimum: 0.0
+                type: integer
+            required:
+            - expected
+            - received
+            type: object
+        required:
+        - SequenceGap
+        type: object
+    LevelCount:
+      description: Per-side resting-level counts.
+      properties:
+        asks:
+          description: Number of ask levels (e.g. `12`).
+          format: uint32
+          minimum: 0.0
+          type: integer
+        bids:
+          description: Number of bid levels (e.g. `12`).
+          format: uint32
+          minimum: 0.0
+          type: integer
+      required:
+      - asks
+      - bids
+      title: LevelCount
+      type: object
+    LiquidityRole:
+      description: Whether a fill provided liquidity (`maker`) or took it (`taker`).
+      enum:
+      - maker
+      - taker
+      type: string
+    Market:
+      description: A prediction market on the unified surface. Prices are YES probabilities in `[0, 1]`.
+      properties:
+        best_ask:
+          description: Best ask as YES probability in `[0, 1]` (e.g. `0.63`).
+          format: double
+          type:
+          - number
+          - 'null'
+        best_bid:
+          description: Best bid as YES probability in `[0, 1]` (e.g. `0.61`).
+          format: double
+          type:
+          - number
+          - 'null'
+        close_time:
+          description: Market close time in UTC (e.g. `"2026-04-25T20:00:00Z"`).
+          format: date-time
+          type:
+          - string
+          - 'null'
+        condition_id:
+          description: Polymarket CTF condition id (e.g. `"0xabc..."`); `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        created_at:
+          description: Market creation time in UTC.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        event_ticker:
+          description: "Parent event ticker \u2014 Kalshi event_ticker or Polymarket event slug (e.g. `\"KXBTC-25MAR14\"`)."
+          type:
+          - string
+          - 'null'
+        exchange:
+          description: 'Source exchange. Options: `kalshi`, `polymarket`.'
+          type: string
+        last_trade_price:
+          description: Last trade price as YES probability in `[0, 1]` (e.g. `0.62`).
+          format: double
+          type:
+          - number
+          - 'null'
+        market_type:
+          allOf:
+          - $ref: '#/components/schemas/MarketType'
+          description: 'Outcome shape. Options: `binary`, `categorical`, `scalar`.'
+        min_order_size:
+          description: Minimum order size in contracts (e.g. `1.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+        neg_risk:
+          description: Polymarket neg-risk flag; `null` on Kalshi.
+          type:
+          - boolean
+          - 'null'
+        neg_risk_market_id:
+          description: Polymarket neg-risk market id; `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        numeric_id:
+          description: Polymarket numeric DB id used for REST deep-links (e.g. `"1031769"`); `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        open_time:
+          description: Market open time in UTC.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        openpx_id:
+          description: OpenPX primary key in `<exchange>:<ticker>` form (e.g. `"kalshi:KXBTCD-25APR1517"`).
+          type: string
+        outcomes:
+          default: []
+          description: Ordered outcomes; binary markets have two (`"Yes"`, `"No"`), categorical have N.
+          items:
+            $ref: '#/components/schemas/Outcome'
+          type: array
+        result:
+          description: Winning outcome label after settlement (e.g. `"Yes"`); `null` until resolved.
+          type:
+          - string
+          - 'null'
+        rules:
+          description: Resolution rules in plain text; `null` when upstream omits them.
+          type:
+          - string
+          - 'null'
+        settlement_time:
+          description: Settlement time in UTC; `null` until the market resolves on-chain.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MarketStatus'
+          description: 'Lifecycle state. Options: `active`, `closed`, `resolved`.'
+        tick_size:
+          description: Minimum price increment in dollars (e.g. `0.01`).
+          format: double
+          type:
+          - number
+          - 'null'
+        ticker:
+          description: "Native ticker \u2014 Kalshi market ticker or Polymarket slug (e.g. `\"KXBTCD-25APR1517\"`)."
+          type: string
+        title:
+          description: Human-readable market title (e.g. `"Will BTC close above $100k on Apr 15?"`).
+          type: string
+        volume:
+          description: Lifetime trading volume in USD (e.g. `12345.67`).
+          format: double
+          type: number
+        volume_24h:
+          description: 24-hour trading volume in USD; `null` when upstream omits it.
+          format: double
+          type:
+          - number
+          - 'null'
+      required:
+      - exchange
+      - market_type
+      - openpx_id
+      - status
+      - ticker
+      - title
+      - volume
+      type: object
+    MarketLineage:
+      description: A market plus its parent event and series.
+      properties:
+        event:
+          anyOf:
+          - $ref: '#/components/schemas/Event'
+          - type: 'null'
+          description: Parent event; `null` if the market is standalone or the parent is missing upstream.
+        market:
+          allOf:
+          - $ref: '#/components/schemas/Market'
+          description: The market itself.
+        series:
+          anyOf:
+          - $ref: '#/components/schemas/Series'
+          - type: 'null'
+          description: Parent series; `null` if the event is standalone or the parent is missing upstream.
+      required:
+      - market
+      title: MarketLineage
+      type: object
+    MarketStatus:
+      description: 'Market lifecycle state. Options: `active`, `closed`, `resolved`.'
+      enum:
+      - active
+      - closed
+      - resolved
+      type: string
+    MarketStatusFilter:
+      description: 'Market status filter for `fetch_markets`. Options: `active`, `closed`, `resolved`, `all`.'
+      enum:
+      - active
+      - closed
+      - resolved
+      - all
+      type: string
+    MarketTrade:
+      description: A public trade off the market tape.
+      properties:
+        aggressor_side:
+          description: 'Direction of the taker relative to YES. Options: `buy`, `sell`; `null` when unknown.'
+          type:
+          - string
+          - 'null'
+        exchange_ts:
+          description: Upstream trade time in UTC (e.g. `"2026-04-25T12:00:00Z"`).
+          format: date-time
+          type: string
+        id:
+          description: Globally-unique exchange trade id (e.g. `"t-9c2..."`).
+          type: string
+        no_price:
+          description: NO-side reference price for binary markets (e.g. `0.38`).
+          format: double
+          type:
+          - number
+          - 'null'
+        openpx_ts:
+          description: Wall-clock time OpenPX served the trade (UTC).
+          format: date-time
+          type: string
+        outcome:
+          description: Outcome label (e.g. `"Yes"`, `"No"`); `null` when not exposed.
+          type:
+          - string
+          - 'null'
+        price:
+          description: Trade price as YES probability in `[0, 1]` (e.g. `0.62`).
+          format: double
+          type: number
+        size:
+          description: Filled size in contracts (e.g. `25.0`).
+          format: double
+          type: number
+        taker_address:
+          description: Polymarket taker wallet address (e.g. `"0x..."`); `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        yes_price:
+          description: YES-side reference price for binary markets (e.g. `0.62`).
+          format: double
+          type:
+          - number
+          - 'null'
+      required:
+      - exchange_ts
+      - id
+      - openpx_ts
+      - price
+      - size
+      title: MarketTrade
+      type: object
+    MarketType:
+      description: 'Shape of a market''s outcomes. Options: `binary`, `categorical`, `scalar`.'
+      enum:
+      - binary
+      - categorical
+      - scalar
+      type: string
+    MaxGap:
+      description: Largest consecutive-level price gap per side.
+      properties:
+        ask_gap_bps:
+          description: Max ask-side gap in basis points (e.g. `25.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+        bid_gap_bps:
+          description: Max bid-side gap in basis points (e.g. `25.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+      title: MaxGap
+      type: object
+    Order:
+      description: An order on the unified surface.
+      properties:
+        created_at:
+          description: Order creation time (UTC) (e.g. `"2026-04-25T12:00:00Z"`).
+          format: date-time
+          type: string
+        fee:
+          default: null
+          description: Volume-weighted per-contract fee in quote dollars; `null` on Polymarket and on unfilled orders.
+          format: double
+          type:
+          - number
+          - 'null'
+        filled:
+          description: Cumulative filled size in contracts (e.g. `25.0`).
+          format: double
+          type: number
+        id:
+          description: Globally-unique exchange order id (e.g. `"a1b2c3d4-..."`).
+          type: string
+        market_ticker:
+          description: Unified market ticker the order belongs to (e.g. `"KXBTCD-25APR1517"`).
+          type: string
+        outcome:
+          description: Outcome label as published by the exchange (e.g. `"Yes"`, `"No"`, or a categorical label).
+          type: string
+        price:
+          description: Limit price as YES probability in `(0, 1)` (e.g. `0.62`).
+          format: double
+          type: number
+        side:
+          allOf:
+          - $ref: '#/components/schemas/OrderSide'
+          description: 'Order direction. Options: `buy`, `sell`.'
+        size:
+          description: Order size in contracts (e.g. `100.0`).
+          format: double
+          type: number
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatus'
+          description: 'Order lifecycle state. Options: `pending`, `open`, `filled`, `partially_filled`, `cancelled`, `rejected`.'
+        updated_at:
+          default: null
+          description: Last update time (UTC); `null` if untouched since creation.
+          format: date-time
+          type:
+          - string
+          - 'null'
+      required:
+      - created_at
+      - filled
+      - id
+      - market_ticker
+      - outcome
+      - price
+      - side
+      - size
+      - status
+      title: Order
+      type: object
+    OrderOutcome:
+      description: 'Outcome targeted by an order. Options: `yes`, `no`, or `label: "<name>"` for categorical Polymarket markets.'
+      oneOf:
+      - enum:
+        - 'yes'
+        - 'no'
+        type: string
+      - additionalProperties: false
+        properties:
+          label:
+            type: string
+        required:
+        - label
+        type: object
+      title: OrderOutcome
+    OrderSide:
+      description: 'Order direction. Options: `buy`, `sell`.'
+      enum:
+      - buy
+      - sell
+      type: string
+    OrderStatus:
+      description: 'Order lifecycle state. Options: `pending`, `open`, `filled`, `partially_filled`, `cancelled`, `rejected`.'
+      enum:
+      - pending
+      - open
+      - filled
+      - partially_filled
+      - cancelled
+      - rejected
+      title: OrderStatus
+      type: string
+    OrderType:
+      description: 'Time-in-force. Options: `gtc` (rests on book), `ioc` (fill-now-or-cancel-rest), `fok` (all-or-nothing).'
+      enum:
+      - gtc
+      - ioc
+      - fok
+      type: string
+    Orderbook:
+      description: Full-depth L2 orderbook for one asset.
+      properties:
+        asks:
+          description: Ask levels, sorted ascending by price.
+          items:
+            $ref: '#/components/schemas/PriceLevel'
+          type: array
+        asset_id:
+          description: "The orderable asset \u2014 Kalshi market ticker or Polymarket CTF token id (e.g. `\"KXBTCD-25APR1517\"\
+            `)."
+          type: string
+        bids:
+          description: Bid levels, sorted descending by price.
+          items:
+            $ref: '#/components/schemas/PriceLevel'
+          type: array
+        hash:
+          description: Polymarket book-state hash for replay integrity; `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        last_update_id:
+          description: Monotonic sequence id from upstream; `null` when not provided.
+          format: uint64
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        timestamp:
+          description: Upstream snapshot time in UTC (e.g. `"2026-04-25T12:00:00Z"`).
+          format: date-time
+          type:
+          - string
+          - 'null'
+      required:
+      - asks
+      - asset_id
+      - bids
+      type: object
+    OrderbookImpact:
+      description: Slippage curve at one requested size.
+      properties:
+        asset_id:
+          description: Orderable asset id (e.g. `"KXBTCD-25APR1517"`).
+          type: string
+        buy_avg_price:
+          description: Average fill price hitting asks (e.g. `0.625`).
+          format: double
+          type:
+          - number
+          - 'null'
+        buy_fill_pct:
+          description: Buy-side fill percentage in `[0, 100]` (e.g. `100.0`).
+          format: double
+          type: number
+        buy_slippage_bps:
+          description: Buy-side slippage vs mid in basis points (e.g. `80.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+        exchange_ts:
+          description: Upstream snapshot time in UTC; `null` when not provided.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        mid:
+          description: Mid price as YES probability (e.g. `0.62`).
+          format: double
+          type:
+          - number
+          - 'null'
+        openpx_ts:
+          description: Wall-clock time OpenPX served the response (UTC).
+          format: date-time
+          type: string
+        sell_avg_price:
+          description: Average fill price hitting bids (e.g. `0.615`).
+          format: double
+          type:
+          - number
+          - 'null'
+        sell_fill_pct:
+          description: Sell-side fill percentage in `[0, 100]` (e.g. `100.0`).
+          format: double
+          type: number
+        sell_slippage_bps:
+          description: Sell-side slippage vs mid in basis points (e.g. `80.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+        size:
+          description: Requested order size in contracts (e.g. `100.0`).
+          format: double
+          type: number
+      required:
+      - asset_id
+      - buy_fill_pct
+      - openpx_ts
+      - sell_fill_pct
+      - size
+      title: OrderbookImpact
+      type: object
+    OrderbookMicrostructure:
+      description: Microstructure signals for one orderbook.
+      properties:
+        ask_slope:
+          description: OLS slope of cumulative ask size vs distance-from-mid (e.g. `12.5`).
+          format: double
+          type:
+          - number
+          - 'null'
+        asset_id:
+          description: Orderable asset id (e.g. `"KXBTCD-25APR1517"`).
+          type: string
+        bid_slope:
+          description: OLS slope of cumulative bid size vs distance-from-mid (e.g. `12.5`).
+          format: double
+          type:
+          - number
+          - 'null'
+        depth_buckets:
+          allOf:
+          - $ref: '#/components/schemas/DepthBuckets'
+          description: Cumulative depth at 10/50/100 bps from mid.
+        exchange_ts:
+          description: Upstream snapshot time in UTC; `null` when not provided.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        level_count:
+          allOf:
+          - $ref: '#/components/schemas/LevelCount'
+          description: Number of levels per side.
+        max_gap:
+          allOf:
+          - $ref: '#/components/schemas/MaxGap'
+          description: Largest consecutive-level price gap on each side, in basis points.
+        openpx_ts:
+          description: Wall-clock time OpenPX served the response (UTC).
+          format: date-time
+          type: string
+      required:
+      - asset_id
+      - depth_buckets
+      - level_count
+      - max_gap
+      - openpx_ts
+      title: OrderbookMicrostructure
+      type: object
+    OrderbookStats:
+      description: Top-of-book snapshot stats for one asset.
+      properties:
+        ask_depth:
+          description: Total resting ask size in contracts (e.g. `1000.0`).
+          format: double
+          type: number
+        asset_id:
+          description: Orderable asset id (e.g. `"KXBTCD-25APR1517"`).
+          type: string
+        best_ask:
+          description: Best ask as YES probability (e.g. `0.63`).
+          format: double
+          type:
+          - number
+          - 'null'
+        best_bid:
+          description: Best bid as YES probability (e.g. `0.61`).
+          format: double
+          type:
+          - number
+          - 'null'
+        bid_depth:
+          description: Total resting bid size in contracts (e.g. `1000.0`).
+          format: double
+          type: number
+        exchange_ts:
+          description: Upstream snapshot time in UTC; `null` when not provided.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        imbalance:
+          description: Top-10 imbalance in `[-1, 1]` (positive = bid-heavy) (e.g. `0.12`).
+          format: double
+          type:
+          - number
+          - 'null'
+        mid:
+          description: Mid price as YES probability (e.g. `0.62`).
+          format: double
+          type:
+          - number
+          - 'null'
+        openpx_ts:
+          description: Wall-clock time OpenPX served the response (UTC).
+          format: date-time
+          type: string
+        spread_bps:
+          description: Spread in basis points relative to mid (e.g. `400.0`).
+          format: double
+          type:
+          - number
+          - 'null'
+        weighted_mid:
+          description: Size-weighted mid using the top-10 levels (e.g. `0.62`).
+          format: double
+          type:
+          - number
+          - 'null'
+      required:
+      - ask_depth
+      - asset_id
+      - bid_depth
+      - openpx_ts
+      title: OrderbookStats
+      type: object
+    Outcome:
+      description: One outcome of a prediction market.
+      properties:
+        label:
+          description: Outcome label (e.g. `"Yes"`, `"No"`, or a categorical option name).
+          type: string
+        price:
+          description: Current price as YES probability in `[0, 1]` (e.g. `0.62`); `null` when not yet quoted.
+          format: double
+          type:
+          - number
+          - 'null'
+        token_id:
+          description: Polymarket CTF token id used for per-outcome orderbook subscriptions; `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+      required:
+      - label
+      type: object
+    Position:
+      description: An open position held by the caller.
+      properties:
+        average_price:
+          description: Volume-weighted average entry price as YES probability in `[0, 1]` (e.g. `0.55`).
+          format: double
+          type: number
+        current_price:
+          description: Current mark price as YES probability in `[0, 1]` (e.g. `0.62`).
+          format: double
+          type: number
+        market_ticker:
+          description: Unified market ticker the position is held on (e.g. `"KXBTCD-25APR1517"`).
+          type: string
+        outcome:
+          description: Outcome label as published by the exchange (e.g. `"Yes"`, `"No"`).
+          type: string
+        size:
+          description: Number of contracts held (e.g. `100.0`).
+          format: double
+          type: number
+      required:
+      - average_price
+      - current_price
+      - market_ticker
+      - outcome
+      - size
+      title: Position
+      type: object
+    PriceLevel:
+      description: A single resting orderbook level.
+      properties:
+        price:
+          allOf:
+          - $ref: '#/components/schemas/number'
+          description: Price as YES probability in `[0, 1]` (e.g. `0.62`).
+        size:
+          description: Resting size at this price in contracts (e.g. `100.0`).
+          format: double
+          type: number
+      required:
+      - price
+      - size
+      type: object
+    PriceLevelChange:
+      description: One price-level update; `size > 0` sets the level, `size == 0` removes it.
+      properties:
+        price:
+          allOf:
+          - $ref: '#/components/schemas/number'
+          description: Price as YES probability in `[0, 1]` (e.g. `0.62`).
+        side:
+          allOf:
+          - $ref: '#/components/schemas/PriceLevelSide'
+          description: 'Which side. Options: `bid`, `ask`.'
+        size:
+          description: New size at this price in contracts; `0` removes the level.
+          format: double
+          type: number
+      required:
+      - price
+      - side
+      - size
+      type: object
+    PriceLevelSide:
+      description: 'Side of an orderbook level. Options: `bid`, `ask`.'
+      enum:
+      - bid
+      - ask
+      type: string
+    Series:
+      description: A recurring family of events (e.g. a weekly inflation reading or sports season).
+      properties:
+        category:
+          description: Topical category (e.g. `"Politics"`); `null` when upstream omits it.
+          type:
+          - string
+          - 'null'
+        fee_type:
+          description: Fee schedule label (e.g. `"flat"`); `null` when upstream omits it.
+          type:
+          - string
+          - 'null'
+        frequency:
+          description: Cadence string (e.g. `"weekly"`); `null` when upstream omits it.
+          type:
+          - string
+          - 'null'
+        last_updated_ts:
+          description: Last upstream update time in UTC.
+          format: date-time
+          type:
+          - string
+          - 'null'
+        numeric_id:
+          description: Polymarket numeric series id (e.g. `"10345"`); `null` on Kalshi.
+          type:
+          - string
+          - 'null'
+        settlement_sources:
+          default: []
+          description: 'Resolution sources used by the exchange (e.g. `[{"name": "BLS", "url": "..."}]`).'
+          items:
+            $ref: '#/components/schemas/SettlementSource'
+          type: array
+        tags:
+          default: []
+          description: Free-form tags (e.g. `["macro", "fed"]`).
+          items:
+            type: string
+          type: array
+        ticker:
+          description: "Native series identifier \u2014 Kalshi series ticker or Polymarket series ticker/slug (e.g. `\"KXPRES\"\
+            `)."
+          type: string
+        title:
+          description: Human-readable series title (e.g. `"US Presidential Election"`).
+          type: string
+        volume:
+          description: Lifetime trading volume in USD across the series (e.g. `123456.78`).
+          format: double
+          type:
+          - number
+          - 'null'
+      required:
+      - ticker
+      - title
+      type: object
+    SessionEvent:
+      description: Connection-level events, emitted on a channel separate from `WsUpdate` so a reconnect is observable as
+        a single global signal rather than per-market.
+      oneOf:
+      - description: Initial socket establishment.
+        properties:
+          kind:
+            enum:
+            - Connected
+            type: string
+        required:
+        - kind
+        type: object
+      - description: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received\
+          \ message."
+        properties:
+          gap_ms:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          kind:
+            enum:
+            - Reconnected
+            type: string
+        required:
+        - gap_ms
+        - kind
+        type: object
+      - description: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the\
+          \ next `Snapshot`."
+        properties:
+          dropped:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          first_seq:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          kind:
+            enum:
+            - Lagged
+            type: string
+          last_seq:
+            format: uint64
+            minimum: 0.0
+            type: integer
+        required:
+        - dropped
+        - first_seq
+        - kind
+        - last_seq
+        type: object
+      - description: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons:\
+          \ `Reconnect`, `Lag`, `SequenceGap`, `ExchangeReset`)."
+        properties:
+          kind:
+            enum:
+            - BookInvalidated
+            type: string
+          market_id:
+            type: string
+          reason:
+            $ref: '#/components/schemas/InvalidationReason'
+        required:
+        - kind
+        - market_id
+        - reason
+        type: object
+      - description: A non-fatal error observed on the connection (session continues).
+        properties:
+          kind:
+            enum:
+            - Error
+            type: string
+          message:
+            type: string
+        required:
+        - kind
+        - message
+        type: object
+      title: SessionEvent
+    SettlementSource:
+      description: Reference used by the exchange to settle a series.
+      properties:
+        name:
+          description: Display name of the source (e.g. `"Bureau of Labor Statistics"`).
+          type:
+          - string
+          - 'null'
+        url:
+          description: Source URL (e.g. `"https://www.bls.gov/cpi/"`).
+          type:
+          - string
+          - 'null'
+      type: object
+    SportResult:
+      description: Real-time sports score/state from the Polymarket Sports WebSocket. Serializes as snake_case for end-users;
+        aliases accept the upstream camelCase.
+      properties:
+        away_team:
+          type: string
+        elapsed:
+          type:
+          - string
+          - 'null'
+        ended:
+          type: boolean
+        finished_timestamp:
+          format: date-time
+          type:
+          - string
+          - 'null'
+        game_id:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        home_team:
+          type: string
+        league_abbreviation:
+          type: string
+        live:
+          type: boolean
+        period:
+          type:
+          - string
+          - 'null'
+        score:
+          type:
+          - string
+          - 'null'
+        slug:
+          type: string
+        status:
+          type: string
+        turn:
+          type:
+          - string
+          - 'null'
+      required:
+      - away_team
+      - ended
+      - game_id
+      - home_team
+      - league_abbreviation
+      - live
+      - slug
+      - status
+      title: SportResult
+      type: object
+    TradesRequest:
+      description: "Request for `fetch_trades` \u2014 recent public trades (\"tape\") for one market."
+      properties:
+        asset_id:
+          description: "Market identifier \u2014 Kalshi market ticker or Polymarket Gamma slug (e.g. `\"KXBTCD-25APR1517\"\
+            `)."
+          type: string
+        cursor:
+          description: Opaque cursor returned by a prior page (e.g. `"eyJvIjoxMDB9"`).
+          type:
+          - string
+          - 'null'
+        end_ts:
+          description: Inclusive upper bound, unix seconds (e.g. `1714608000`).
+          format: int64
+          type:
+          - integer
+          - 'null'
+        limit:
+          description: Max trades to return; capped at 1000 (Kalshi) / 500 (Polymarket) (e.g. `100`).
+          format: uint
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        start_ts:
+          description: Inclusive lower bound, unix seconds (e.g. `1714521600`).
+          format: int64
+          type:
+          - integer
+          - 'null'
+      required:
+      - asset_id
+      title: TradesRequest
+      type: object
+    WsUpdate:
+      description: "Every per-market event the WebSocket surface emits. Closed tagged union; no untyped escape hatch in the\
+        \ stable enum. If an exchange grows a payload we want to surface in raw form, add a separate `raw_events()` stream\
+        \ rather than another `WsUpdate` variant \u2014 keeps consumer `match` exhaustiveness honest."
+      oneOf:
+      - description: "Full orderbook snapshot \u2014 replace any cached book for `(market_id, asset_id)`."
+        properties:
+          asset_id:
+            type: string
+          book:
+            $ref: '#/components/schemas/Orderbook'
+          exchange_ts:
+            format: uint64
+            minimum: 0.0
+            type:
+            - integer
+            - 'null'
+          kind:
+            enum:
+            - Snapshot
+            type: string
+          local_ts_ms:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          market_id:
+            type: string
+          seq:
+            format: uint64
+            minimum: 0.0
+            type: integer
+        required:
+        - asset_id
+        - book
+        - kind
+        - local_ts_ms
+        - market_id
+        - seq
+        type: object
+      - description: "Incremental change to an existing book \u2014 apply in-place."
+        properties:
+          asset_id:
+            type: string
+          changes:
+            items:
+              $ref: '#/components/schemas/PriceLevelChange'
+            type: array
+          exchange_ts:
+            format: uint64
+            minimum: 0.0
+            type:
+            - integer
+            - 'null'
+          kind:
+            enum:
+            - Delta
+            type: string
+          local_ts_ms:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          market_id:
+            type: string
+          seq:
+            format: uint64
+            minimum: 0.0
+            type: integer
+        required:
+        - asset_id
+        - changes
+        - kind
+        - local_ts_ms
+        - market_id
+        - seq
+        type: object
+      - description: "Book invalidation \u2014 drop the cached book and wait for the next `Snapshot`."
+        properties:
+          asset_id:
+            type: string
+          kind:
+            enum:
+            - Clear
+            type: string
+          local_ts_ms:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          market_id:
+            type: string
+          reason:
+            $ref: '#/components/schemas/InvalidationReason'
+          seq:
+            format: uint64
+            minimum: 0.0
+            type: integer
+        required:
+        - asset_id
+        - kind
+        - local_ts_ms
+        - market_id
+        - reason
+        - seq
+        type: object
+      - description: A public trade (any counterparty), not tied to a local order.
+        properties:
+          kind:
+            enum:
+            - Trade
+            type: string
+          local_ts_ms:
+            format: uint64
+            minimum: 0.0
+            type: integer
+          trade:
+            $ref: '#/components/schemas/ActivityTrade'
+        required:
+        - kind
+        - local_ts_ms
+        - trade
+        type: object
+      - description: A fill on one of the authenticated user's orders.
+        properties:
+          fill:
+            $ref: '#/components/schemas/ActivityFill'
+          kind:
+            enum:
+            - Fill
+            type: string
+          local_ts_ms:
+            format: uint64
+            minimum: 0.0
+            type: integer
+        required:
+        - fill
+        - kind
+        - local_ts_ms
+        type: object
+      title: WsUpdate
+    number:
+      format: double
+      type: number
+    Snapshot:
+      description: "Full orderbook snapshot \u2014 replace any cached book for `(market_id, asset_id)`."
+      properties:
+        asset_id:
+          type: string
+        book:
+          $ref: '#/components/schemas/Orderbook'
+        exchange_ts:
+          format: uint64
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        kind:
+          enum:
+          - Snapshot
+          type: string
+        local_ts_ms:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        market_id:
+          type: string
+        seq:
+          format: uint64
+          minimum: 0.0
+          type: integer
+      required:
+      - asset_id
+      - book
+      - kind
+      - local_ts_ms
+      - market_id
+      - seq
+      type: object
+    Delta:
+      description: "Incremental change to an existing book \u2014 apply in-place."
+      properties:
+        asset_id:
+          type: string
+        changes:
+          items:
+            $ref: '#/components/schemas/PriceLevelChange'
+          type: array
+        exchange_ts:
+          format: uint64
+          minimum: 0.0
+          type:
+          - integer
+          - 'null'
+        kind:
+          enum:
+          - Delta
+          type: string
+        local_ts_ms:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        market_id:
+          type: string
+        seq:
+          format: uint64
+          minimum: 0.0
+          type: integer
+      required:
+      - asset_id
+      - changes
+      - kind
+      - local_ts_ms
+      - market_id
+      - seq
+      type: object
+    Clear:
+      description: "Book invalidation \u2014 drop the cached book and wait for the next `Snapshot`."
+      properties:
+        asset_id:
+          type: string
+        kind:
+          enum:
+          - Clear
+          type: string
+        local_ts_ms:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        market_id:
+          type: string
+        reason:
+          $ref: '#/components/schemas/InvalidationReason'
+        seq:
+          format: uint64
+          minimum: 0.0
+          type: integer
+      required:
+      - asset_id
+      - kind
+      - local_ts_ms
+      - market_id
+      - reason
+      - seq
+      type: object
+    Trade:
+      description: A public trade (any counterparty), not tied to a local order.
+      properties:
+        kind:
+          enum:
+          - Trade
+          type: string
+        local_ts_ms:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        trade:
+          $ref: '#/components/schemas/ActivityTrade'
+      required:
+      - kind
+      - local_ts_ms
+      - trade
+      type: object
+    Connected:
+      description: Initial socket establishment.
+      properties:
+        kind:
+          enum:
+          - Connected
+          type: string
+      required:
+      - kind
+      type: object
+    Reconnected:
+      description: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received\
+        \ message."
+      properties:
+        gap_ms:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        kind:
+          enum:
+          - Reconnected
+          type: string
+      required:
+      - gap_ms
+      - kind
+      type: object
+    Lagged:
+      description: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the\
+        \ next `Snapshot`."
+      properties:
+        dropped:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        first_seq:
+          format: uint64
+          minimum: 0.0
+          type: integer
+        kind:
+          enum:
+          - Lagged
+          type: string
+        last_seq:
+          format: uint64
+          minimum: 0.0
+          type: integer
+      required:
+      - dropped
+      - first_seq
+      - kind
+      - last_seq
+      type: object
+    BookInvalidated:
+      description: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons:\
+        \ `Reconnect`, `Lag`, `SequenceGap`, `ExchangeReset`)."
+      properties:
+        kind:
+          enum:
+          - BookInvalidated
+          type: string
+        market_id:
+          type: string
+        reason:
+          $ref: '#/components/schemas/InvalidationReason'
+      required:
+      - kind
+      - market_id
+      - reason
+      type: object
+    Error:
+      description: A non-fatal error observed on the connection (session continues).
+      properties:
+        kind:
+          enum:
+          - Error
+          type: string
+        message:
+          type: string
+      required:
+      - kind
+      - message
+      type: object
+  messages:
+    Snapshot:
+      name: Snapshot
+      title: Snapshot
+      summary: "Full orderbook snapshot \u2014 replace any cached book for `(market_id, asset_id)`."
+      description: "Full orderbook snapshot \u2014 replace any cached book for `(market_id, asset_id)`."
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Snapshot'
+      examples:
+      - name: SnapshotExample
+        payload:
+          asset_id: example
+          book:
+            asks:
+            - null
+            asset_id: example
+            bids:
+            - null
+            hash: example
+            last_update_id: 0
+            timestamp: '2026-01-01T00:00:00Z'
+          exchange_ts: 0
+          kind: Snapshot
+          local_ts_ms: 0
+          market_id: example
+          seq: 0
+    Delta:
+      name: Delta
+      title: Delta
+      summary: "Incremental change to an existing book \u2014 apply in-place."
+      description: "Incremental change to an existing book \u2014 apply in-place."
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Delta'
+      examples:
+      - name: DeltaExample
+        payload:
+          asset_id: example
+          changes:
+          - price: null
+            side: null
+            size: 0.5
+          exchange_ts: 0
+          kind: Delta
+          local_ts_ms: 0
+          market_id: example
+          seq: 0
+    Clear:
+      name: Clear
+      title: Clear
+      summary: "Book invalidation \u2014 drop the cached book and wait for the next `Snapshot`."
+      description: "Book invalidation \u2014 drop the cached book and wait for the next `Snapshot`."
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Clear'
+      examples:
+      - name: ClearExample
+        payload:
+          asset_id: example
+          kind: Clear
+          local_ts_ms: 0
+          market_id: example
+          reason: null
+          seq: 0
+    Trade:
+      name: Trade
+      title: Trade
+      summary: A public trade (any counterparty), not tied to a local order.
+      description: A public trade (any counterparty), not tied to a local order.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Trade'
+      examples:
+      - name: TradeExample
+        payload:
+          kind: Trade
+          local_ts_ms: 0
+          trade:
+            aggressor_side: example
+            asset_id: example
+            exchange_ts_ms: 0
+            fee_rate_bps: 0
+            market_id: example
+            outcome: example
+            price: 0.5
+            side: example
+            size: 0.5
+            source_channel: example
+            trade_id: example
+    Fill:
+      name: Fill
+      title: Fill
+      summary: A fill on one of the authenticated user's orders.
+      description: A fill on one of the authenticated user's orders.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Fill'
+      examples:
+      - name: FillExample
+        payload:
+          fill:
+            asset_id: example
+            exchange_ts_ms: 0
+            fee: 0.5
+            fill_id: example
+            liquidity_role: null
+            market_id: example
+            order_id: example
+            outcome: example
+            price: 0.5
+            side: example
+            size: 0.5
+            source_channel: example
+            tx_hash: example
+          kind: Fill
+          local_ts_ms: 0
+    Connected:
+      name: Connected
+      title: Connected
+      summary: Initial socket establishment.
+      description: Initial socket establishment.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Connected'
+      examples:
+      - name: ConnectedExample
+        payload:
+          kind: Connected
+    Reconnected:
+      name: Reconnected
+      title: Reconnected
+      summary: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received message."
+      description: "Socket re-established after an outage \u2014 `gap_ms` is the wall-clock interval since the last received\
+        \ message."
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Reconnected'
+      examples:
+      - name: ReconnectedExample
+        payload:
+          gap_ms: 0
+          kind: Reconnected
+    Lagged:
+      name: Lagged
+      title: Lagged
+      summary: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the next\
+        \ `Snapshot`."
+      description: "Slow consumer dropped messages \u2014 every affected book is invalidated and must be rebuilt from the\
+        \ next `Snapshot`."
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Lagged'
+      examples:
+      - name: LaggedExample
+        payload:
+          dropped: 0
+          first_seq: 0
+          kind: Lagged
+          last_seq: 0
+    BookInvalidated:
+      name: BookInvalidated
+      title: BookInvalidated
+      summary: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons:\
+        \ `Reconnect`, `Lag`, `SequenceGap`, `ExchangeReset`)."
+      description: "A specific market's book is no longer trustworthy \u2014 drop cache and wait for next `Snapshot` (reasons:\
+        \ `Reconnect`, `Lag`, `SequenceGap`, `ExchangeReset`)."
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/BookInvalidated'
+      examples:
+      - name: BookInvalidatedExample
+        payload:
+          kind: BookInvalidated
+          market_id: example
+          reason: null
+    Error:
+      name: Error
+      title: Error
+      summary: A non-fatal error observed on the connection (session continues).
+      description: A non-fatal error observed on the connection (session continues).
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/Error'
+      examples:
+      - name: ErrorExample
+        payload:
+          kind: Error
+          message: example
+    CryptoPrice:
+      name: CryptoPrice
+      title: CryptoPrice
+      summary: Spot price update for a single symbol from `binance` or `chainlink`.
+      description: Spot price update for a single symbol from `binance` or `chainlink`.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/CryptoPrice'
+      examples:
+      - name: CryptoPriceExample
+        payload:
+          source: binance
+          symbol: example
+          timestamp: 0
+          value: 0.5
+    SportResult:
+      name: SportResult
+      title: SportResult
+      summary: Live score, period, and clock for a tracked game.
+      description: Live score, period, and clock for a tracked game.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/SportResult'
+      examples:
+      - name: SportResultExample
+        payload:
+          away_team: example
+          elapsed: example
+          ended: true
+          finished_timestamp: '2026-01-01T00:00:00Z'
+          game_id: 0
+          home_team: example
+          league_abbreviation: example
+          live: true
+          period: example
+          score: example
+          slug: example
+          status: example
+          turn: example
+    orderbook_subscribe:
+      name: orderbook_subscribe
+      title: Subscribe
+      summary: Add to the active orderbook subscription set
+      description: Call subscribe on the WebSocket after the stream is connected to start receiving orderbook updates.
+      contentType: application/json
+      payload: &id001
+        type: object
+        required:
+        - market_id
+        properties:
+          market_id:
+            type: string
+            description: Native market identifier (Kalshi ticker or Polymarket condition_id).
+          outcome:
+            type:
+            - string
+            - 'null'
+            description: Optional outcome filter for binary markets.
+      examples:
+      - name: SubscribeExample
+        payload: &id002
+          market_id: example
+          outcome: example
+    orderbook_unsubscribe:
+      name: orderbook_unsubscribe
+      title: Unsubscribe
+      summary: Remove from the active orderbook subscription set
+      description: Stop receiving updates without closing the stream.
+      contentType: application/json
+      payload: *id001
+      examples:
+      - name: UnsubscribeExample
+        payload: *id002
+    trades_subscribe:
+      name: trades_subscribe
+      title: Subscribe
+      summary: Add to the active trades subscription set
+      description: Call subscribe on the WebSocket after the stream is connected to start receiving trades updates.
+      contentType: application/json
+      payload: *id001
+      examples:
+      - name: SubscribeExample
+        payload: &id003
+          market_id: example
+          outcome: example
+    trades_unsubscribe:
+      name: trades_unsubscribe
+      title: Unsubscribe
+      summary: Remove from the active trades subscription set
+      description: Stop receiving updates without closing the stream.
+      contentType: application/json
+      payload: *id001
+      examples:
+      - name: UnsubscribeExample
+        payload: *id003
+    fills_subscribe:
+      name: fills_subscribe
+      title: Subscribe
+      summary: Add to the active fills subscription set
+      description: Call subscribe on the WebSocket after the stream is connected to start receiving fills updates.
+      contentType: application/json
+      payload: *id001
+      examples:
+      - name: SubscribeExample
+        payload: &id004
+          market_id: example
+          outcome: example
+    fills_unsubscribe:
+      name: fills_unsubscribe
+      title: Unsubscribe
+      summary: Remove from the active fills subscription set
+      description: Stop receiving updates without closing the stream.
+      contentType: application/json
+      payload: *id001
+      examples:
+      - name: UnsubscribeExample
+        payload: *id004
+    crypto_subscribe:
+      name: crypto_subscribe
+      title: Subscribe
+      summary: Add to the active crypto subscription set
+      description: Call subscribe on the WebSocket after the stream is connected to start receiving crypto updates.
+      contentType: application/json
+      payload: &id005
+        type: object
+        required:
+        - source
+        - symbols
+        properties:
+          source:
+            $ref: '#/components/schemas/CryptoPriceSource'
+            description: "Upstream price source \u2014 `binance` or `chainlink`."
+          symbols:
+            type: array
+            items:
+              type: string
+            description: 'Trading pair symbols. Binance: lowercase concatenated (e.g. `btcusdt`, `solusdt`, `ethusdt`). Chainlink:
+              slash-separated (e.g. `btc/usd`, `eth/usd`, `sol/usd`). Empty array = all symbols.'
+      examples:
+      - name: SubscribeExample
+        payload: &id006
+          source: binance
+          symbols:
+          - example
+    crypto_unsubscribe:
+      name: crypto_unsubscribe
+      title: Unsubscribe
+      summary: Remove from the active crypto subscription set
+      description: Stop receiving updates without closing the stream.
+      contentType: application/json
+      payload: *id005
+      examples:
+      - name: UnsubscribeExample
+        payload: *id006
+    sports_subscribe:
+      name: sports_subscribe
+      title: Subscribe
+      summary: Add to the active sports subscription set
+      description: Call subscribe on the WebSocket after the stream is connected to start receiving sports updates.
+      contentType: application/json
+      payload: &id007
+        type: object
+        required:
+        - league
+        properties:
+          league:
+            type: string
+            description: "League slug \u2014 `nba`, `nfl`, or `mlb`."
+      examples:
+      - name: SubscribeExample
+        payload: &id008
+          league: example
+    sports_unsubscribe:
+      name: sports_unsubscribe
+      title: Unsubscribe
+      summary: Remove from the active sports subscription set
+      description: Stop receiving updates without closing the stream.
+      contentType: application/json
+      payload: *id007
+      examples:
+      - name: UnsubscribeExample
+        payload: *id008

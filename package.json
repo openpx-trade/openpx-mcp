@@ -1,0 +1,52 @@
+{
+  "name": "@openpx/mcp",
+  "version": "0.3.0",
+  "description": "Model Context Protocol server for the openpx prediction-markets SDK. Lets coding agents look up methods, types, websocket channels, and idiomatic snippets in Python/TypeScript/Rust.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "openpx-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "specs"
+  ],
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "sync-specs": "tsx scripts/sync-specs.ts",
+    "start": "node dist/server.js",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "js-yaml": "^4.1.0",
+    "minisearch": "^7.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "openpx",
+    "prediction-markets",
+    "kalshi",
+    "polymarket",
+    "claude",
+    "agent"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openpx-trade/openpx-mcp"
+  }
+}
